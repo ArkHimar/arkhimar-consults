@@ -61,7 +61,7 @@ export const pages=new Map([...Object.entries(architecturePages),...Object.entri
 for(const [slug,name,description] of services){pages.set(`/services/${slug}`,[`${name} | ArkHimar Consult`,`${description} Discuss your project with ArkHimar Consult in Lagos, Nigeria.`]);}
 
 export const indexableRoutes=[...pages.keys()];
-const portfolioRoutes=['/portfolio','/portfolio/automation','/portfolio/development','/portfolio/architecture','/portfolio/design'];
+const portfolioRoutes=['/portfolio','/portfolio/automation','/portfolio/development','/portfolio/architecture','/portfolio/architecture/symmetry-court-apartments','/portfolio/design'];
 
 export function canonicalFor(route='/'){
   const normalized=route==='/'?'/':`/${route.replace(/^\/+|\/+$/g,'')}`;
