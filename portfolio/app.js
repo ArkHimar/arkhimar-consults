@@ -77,6 +77,6 @@ document.querySelectorAll('[data-contact-form]').forEach(form=>form.addEventList
   }finally{if(button)button.disabled=false}
 }));
 
-if(/^\/portfolio\/(automation|development|architecture|design)\/?$/.test(location.pathname)){
+if(document.querySelector('[data-project-practice]')){
   const script=document.createElement('script');script.type='module';script.src='/portfolio/projects.js';document.body.append(script);
 }

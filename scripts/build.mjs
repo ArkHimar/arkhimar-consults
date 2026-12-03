@@ -1,6 +1,7 @@
 import {cp,mkdir,readdir,readFile,rm,writeFile} from 'node:fs/promises';
 import {build} from 'esbuild';
 import {renderSeo} from '../seo/render.mjs';
+import {preparePortfolio} from './portfolio.mjs';
 
 const output='dist';
 await rm(output,{recursive:true,force:true});
@@ -8,6 +9,7 @@ await mkdir(output,{recursive:true});
 for(const entry of ['index.html','404.html','styles.css','app.js','analytics.js','success-toast.js','robots.txt','sitemap.xml','llms.txt','site.webmanifest','favicon.svg','favicon-32.png','apple-touch-icon.png','assets','lib','resources','start-a-project','carcare','portfolio','project-management','pm','share'])await cp(entry,`${output}/${entry}`,{recursive:true});
 await cp('carcare/customer',`${output}/carcare/feedback`,{recursive:true});
 await cp('carcare/staff',`${output}/carcare/complete`,{recursive:true});
+await preparePortfolio(output);
 
 const publicConfig={supabaseUrl:process.env.PUBLIC_SUPABASE_URL||'',supabaseAnonKey:process.env.PUBLIC_SUPABASE_ANON_KEY||'',googleAnalyticsId:process.env.PUBLIC_GOOGLE_ANALYTICS_ID||'',paymentsEnabled:Boolean(process.env.PAYSTACK_SECRET_KEY)};
 await writeFile(`${output}/runtime-config.js`,`globalThis.__ARKHIMAR_CONFIG__=${JSON.stringify(publicConfig)};\n`);
