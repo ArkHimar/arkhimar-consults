@@ -6,6 +6,22 @@ export const practiceCategories = {
 };
 
 export const designWorks = [
+  ["psf-group-counselling","Group Counselling Sessions","Event Posters"],
+  ["psf-day-three-live","Pastors’ Seed Family · Day Three Live","Broadcast Graphics"],
+  ["daughters-of-zion","Daughters of Zion Night Vigil","Event Posters"],
+  ["psf-day-five-the-word","The Word · Day Five","Campaign Design"],
+  ["graduation-portrait","Graduation Portrait","Social Media"],
+  ["ymr-countdown","Young Ministers’ Retreat Countdown","Campaign Design"],
+  ["interphaze-singles","Interphaze Singles Sunday Service","Event Posters"],
+  ["glory-business-pitch","Glory Business Pitch Challenge","Event Posters"],
+  ["psf-birthday-portrait","Pastors’ Seed Family Birthday Portrait","Social Media"],
+  ["fyanka-birthday","Birthday Tribute","Social Media"],
+  ["shine-forth","Shine Forth","Event Posters"],
+  ["nexasync-launch","NexaSync App Launch · Concept","Campaign Design"],
+  ["a-chosen-seed","A Chosen Seed · Day One","Event Posters"],
+  ["psf-day-two-live","Pastors’ Seed Family · Day Two Live","Broadcast Graphics"],
+  ["dependable-god","Dependable God","Event Posters"],
+  ["god-of-all-flesh","God of All Flesh","Event Posters"],
   ["alone-with-god","Alone with God","Event Posters"],
   ["cross-over-service","Cross Over Service","Event Posters"],
   ["gems-treasures-purple","Gems & Treasures · Purple Edition","Event Posters"],
