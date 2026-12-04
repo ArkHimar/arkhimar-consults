@@ -80,7 +80,7 @@ function DiscoveryCarousel() {
         />
       </div>
       <div className="warp-controls">
-        <button type="button" aria-label="Previous category" onClick={() => select(activeIndex - 1)}>←</button>
+        <button type="button" aria-label="Previous category" onClick={() => select(activeIndex - 1)}><svg width="24" height="24" aria-hidden="true"><use href="/ticketn/solar-arrows.svg#left"/></svg></button>
         <div className="warp-dots" role="group" aria-label="Choose an event category">
           {cards.map((card, index) => (
             <button
@@ -92,7 +92,7 @@ function DiscoveryCarousel() {
             />
           ))}
         </div>
-        <button type="button" aria-label="Next category" onClick={() => select(activeIndex + 1)}>→</button>
+        <button type="button" aria-label="Next category" onClick={() => select(activeIndex + 1)}><svg width="24" height="24" aria-hidden="true"><use href="/ticketn/solar-arrows.svg#right"/></svg></button>
         <button type="button" aria-label={paused ? "Resume carousel" : "Pause carousel"} onClick={() => setPaused(value => !value)}>
           {paused ? "▶" : "Ⅱ"}
         </button>

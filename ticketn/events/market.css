@@ -115,6 +115,20 @@ dialog p{margin:6px 0}
 .form-grid label{display:grid;gap:4px;font-size:13px;font-weight:650}
 .form-grid input,.form-grid select{height:44px;width:100%;border:1px solid var(--line);border-radius:9px;background:var(--surface);padding:6px 9px}
 .modal-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:14px}
+.registration-pass {
+  margin-block: 18px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  text-align: center;
+}
+.registration-pass svg { display: block; margin: 12px auto; max-width: 100%; height: auto; }
+.registration-number {
+  display: block;
+  font-family: ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
 .preview-note,.inline-status{color:var(--muted);font-size:13px}
 .detail-label{margin:15px 0 6px}
 .tiers{border:1px solid var(--line);border-radius:12px;padding:8px;margin:12px 0}

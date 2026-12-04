@@ -1,5 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
+import {QRCodeSVG} from 'qrcode.react';
 import {categories, eventUrl, events, filterLabel, localDay, locations, marketPath, organizers, readFilters, searchEvents} from './market-catalog.mjs';
 
 type Event = typeof events[number];
@@ -77,6 +78,56 @@ function Calendar({items,open}:{items:Event[];open:(event:Event)=>void}) {
   </section>;
 }
 
+type Registration = {number: string; tier: string};
+
+function EventRegistration({event}: {event: Event}) {
+  const storageKey = 'ticketn.demo-registration.v1.' + event.id;
+  const [tier, setTier] = useState(event.tiers[0].name);
+  const [registration, setRegistration] = useState<Registration | null>(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) ?? 'null');
+      if (/^\d{39}$/.test(saved?.number) && event.tiers.some(option => option.name === saved.tier)) return saved;
+    } catch { /* The visitor can still register without browser storage. */ }
+    return null;
+  });
+  const [savedOnDevice, setSavedOnDevice] = useState(true);
+  const confirmation = useRef<HTMLHeadingElement>(null);
+  const focusConfirmation = useRef(false);
+
+  useEffect(() => {
+    if (registration && focusConfirmation.current) confirmation.current?.focus();
+  }, [registration]);
+
+  function register() {
+    const randomHex = Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('');
+    const number = BigInt('0x' + randomHex).toString(10).padStart(39, '0');
+    const pass = {number, tier};
+    try { localStorage.setItem(storageKey, JSON.stringify(pass)); }
+    catch { setSavedOnDevice(false); }
+    focusConfirmation.current = true;
+    setRegistration(pass);
+  }
+
+  if (registration) return <section className="registration-pass" aria-labelledby="registration-title">
+    <h3 id="registration-title" ref={confirmation} tabIndex={-1}>Demo registration complete</h3>
+    <p>{registration.tier} · {event.name}</p>
+    <QRCodeSVG value={registration.number} size={152} marginSize={4} role="img" title="QR code containing your registration number"/>
+    <p>Registration number <strong className="registration-number">{registration.number}</strong></p>
+    <p className="preview-note">{savedOnDevice ? 'Saved in this browser.' : 'Browser storage is unavailable. Screenshot this code to keep it.'} Demo pass only. No charge or admission.</p>
+  </section>;
+
+  return <>
+    <fieldset className="tiers"><legend>Example ticket options</legend>
+      {event.tiers.map(option => <label key={option.name}>
+        <input type="radio" name="tier" checked={tier === option.name} onChange={() => setTier(option.name)}/>
+        {option.name}<strong>{money(option.amount)}</strong>
+      </label>)}
+    </fieldset>
+    <p className="preview-note">Register to try a demo QR pass. Prices are illustrative. No charge or admission.</p>
+    <button className="button primary" type="button" onClick={register}>Register</button>
+  </>;
+}
+
 function App() {
   const [filters,setFilters] = useState(()=>readFilters(params()));
   const [draft,setDraft] = useState(filters);
@@ -90,7 +141,6 @@ function App() {
   const [modal,setModal] = useState<Dialog>(selected?'event':null);
   const [notice,setNotice] = useState('');
   const [limit,setLimit] = useState(6);
-  const [tier,setTier] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null);
   const results = searchEvents(events.filter(event=>!savedOnly || saved.includes(event.id)),filters,new Date(),saved);
   const active = ['q','city','date','category','price','format','organizer','max'].filter(key=>filters[key]);
@@ -111,7 +161,7 @@ function App() {
       const next=readFilters(current);
       setFilters(next);setQuery(next.q);setCity(next.city);setDate(next.date);setSavedOnly(current.get('tab')==='saved');setLimit(6);
       const match=events.find(event=>event.id===current.get('event'));
-      setSelected(match);setTier(0);setModal(match?'event':null);
+      setSelected(match);setModal(match?'event':null);
     };
     addEventListener('popstate',restore);
     return ()=>removeEventListener('popstate',restore);
@@ -127,7 +177,7 @@ function App() {
     try {localStorage.setItem(savedKey,JSON.stringify(next));} catch {setNotice('Saved for this visit. Browser storage is unavailable.');return;}
     setNotice(remove?event.name+' removed from saved events.':event.name+' saved on this device.');
   }
-  function open(event:Event) {setSelected(event);setTier(0);setModal('event');sync(filters,savedOnly,event.id);}
+  function open(event:Event) {setSelected(event);setModal('event');sync(filters,savedOnly,event.id);}
   function close() {
     if(modal==='event') sync(filters,savedOnly,undefined,true);
     setModal(null);setSelected(undefined);
@@ -212,9 +262,8 @@ function App() {
         <p className="date"><time dateTime={selected.start}>{dateText(selected)} WAT</time></p>
         <p>{selected.venue}{selected.city==='Online'?'':', '+selected.city} · {selected.format}</p>
         <p>{selected.description}</p><p>Example organizer <strong>{selected.organizer}</strong></p>
-        <fieldset className="tiers"><legend>Example ticket options</legend>{selected.tiers.map((item,index)=><label key={item.name}><input type="radio" name="tier" checked={tier===index} onChange={()=>setTier(index)}/>{item.name}<strong>{money(item.amount)}</strong></label>)}</fieldset>
-        <p className="preview-note">Illustrative pricing. Reservations and purchases are unavailable for this sample event.</p>
-        <div className="modal-actions"><button className="button" onClick={()=>save(selected)}>{saved.includes(selected.id)?'Remove saved event':'Save event'}</button><button className="button primary" onClick={()=>void share(selected)}>Share event</button></div>
+        <EventRegistration key={selected.id} event={selected}/>
+        <div className="modal-actions"><button className="button" onClick={()=>save(selected)}>{saved.includes(selected.id)?'Remove saved event':'Save event'}</button><button className="button" onClick={()=>void share(selected)}>Share event</button></div>
         <p role="status" className="inline-status">{notice}</p>
       </>}
     </dialog>

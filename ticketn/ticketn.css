@@ -98,7 +98,7 @@
   cursor: pointer;
 }
 .warp-controls button:hover { background: #721537; }
-.warp-controls button:focus-visible { outline: 2px solid #f5bad0; outline-offset: 2px; }
+.warp-controls button:focus-visible { border-color: transparent; outline: 2px solid #f5bad0; outline-offset: 0; }
 .warp-dots { gap: 0; }
 .warp-dots button { width: 44px; background: transparent; border: 0; }
 .warp-dots button::before { content: ""; width: 8px; height: 8px; border-radius: 8px; background: #a48894; }
