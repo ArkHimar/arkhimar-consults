@@ -13,7 +13,7 @@ The browser entry point is `/ticketn/sign-in`. The supplied sign-in SVG defines 
 
 ## Ticketn provider setup
 
-1. Use a dedicated Ticketn Supabase project. Set `PUBLIC_TICKETN_SUPABASE_URL` and `PUBLIC_TICKETN_SUPABASE_ANON_KEY` to the URL and publishable or anon key. The build rejects a shared ArkHimar project URL and non-public keys.
+1. The production build uses ArkHimar’s public Supabase URL and publishable or anon key by default. This shares the account directory. Ticketn keeps its own browser session storage and onboarding metadata. To override the project, set both `PUBLIC_TICKETN_SUPABASE_URL` and `PUBLIC_TICKETN_SUPABASE_ANON_KEY`. Preview builds require an explicit override pair to enable auth.
 2. Enable the email provider and require email confirmation. Configure production email delivery, rate limits, the provider password policy, and verified sender details. Keep the provider’s PKCE-compatible confirmation and recovery links.
 3. Allow these exact redirect destinations for each authorized web origin. For example, on the current public domain use `https://www.arkhimar.com/ticketn/sign-in`, `https://www.arkhimar.com/ticketn/sign-in?view=verify-email`, and `https://www.arkhimar.com/ticketn/sign-in?view=reset-password`. Use the same browser storage that initiated an email or OAuth request when opening its PKCE return link.
 4. For Google, configure the Ticketn OAuth application and Supabase provider, include the callback URL from the Ticketn Supabase dashboard, and set `PUBLIC_TICKETN_GOOGLE_ENABLED=true` once it is enabled. Set the Ticketn privacy, terms and help URLs to the approved HTTPS pages.

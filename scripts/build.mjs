@@ -28,19 +28,21 @@ await build({
   minify:true,
   legalComments:'eof'
 });
-const ticketnUrl = process.env.PUBLIC_TICKETN_SUPABASE_URL?.trim() || '';
-const ticketnKey = process.env.PUBLIC_TICKETN_SUPABASE_ANON_KEY?.trim() || '';
+const customTicketnUrl = process.env.PUBLIC_TICKETN_SUPABASE_URL?.trim();
+const customTicketnKey = process.env.PUBLIC_TICKETN_SUPABASE_ANON_KEY?.trim();
+if (Boolean(customTicketnUrl) !== Boolean(customTicketnKey)) {
+  throw new Error('Set both Ticketn Supabase overrides or leave both unset.');
+}
+const useArkHimarAuth = process.env.VERCEL_ENV === 'production';
+const ticketnUrl = customTicketnUrl || (useArkHimarAuth ? publicConfig.supabaseUrl.trim() : '');
+const ticketnKey = customTicketnKey || (useArkHimarAuth ? publicConfig.supabaseAnonKey.trim() : '');
 if (ticketnUrl && !/^https:\/\/[a-z0-9]+\.supabase\.co\/?$/i.test(ticketnUrl)) {
-  throw new Error('Ticketn requires a dedicated https://<project>.supabase.co URL.');
+  throw new Error('Ticketn requires an https://<project>.supabase.co URL.');
 }
 if (ticketnKey && !ticketnKey.startsWith('sb_publishable_')) {
   let role;
   try { role = JSON.parse(Buffer.from(ticketnKey.split('.')[1], 'base64url')).role; } catch {}
   if (role !== 'anon') throw new Error('Only a Ticketn publishable or anon key can enter the browser build.');
-}
-const arkhimarUrl = String(publicConfig.supabaseUrl || process.env.SUPABASE_URL || '').trim().replace(/\/$/, '').toLowerCase();
-if (ticketnUrl && ticketnUrl.replace(/\/$/, '').toLowerCase() === arkhimarUrl) {
-  throw new Error('Ticketn authentication requires a separate Supabase project.');
 }
 const publicLink = (value) => value && /^https:\/\/[^\s]+$/.test(value) ? value : '';
 await writeFile(`${output}/ticketn/sign-in/config.js`, `globalThis.__TICKETN_AUTH__ = ${JSON.stringify({
