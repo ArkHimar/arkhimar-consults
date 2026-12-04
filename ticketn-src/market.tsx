@@ -65,7 +65,7 @@ function Calendar({items,open}:{items:Event[];open:(event:Event)=>void}) {
   const first = items[0]?.start.slice(0,7) || localDay(new Date()).slice(0,7);
   const [selected,setSelected] = useState(first);
   const date = new Date(selected+'-01T00:00:00Z');
-  const monthEvents = items.filter(event=> event.start.startsWith(selected));
+  const monthEvents = items.filter(event=> event.start.startsWith(selected)).sort((a,b)=>Date.parse(a.start)-Date.parse(b.start));
   const groups = [...new Set(monthEvents.map(event => event.start.slice(0,10)))];
   function shift(amount:number) {
     const next = new Date(Date.UTC(date.getUTCFullYear(),date.getUTCMonth()+amount,1));
@@ -91,9 +91,7 @@ function App() {
   const [notice,setNotice] = useState('');
   const [limit,setLimit] = useState(6);
   const [tier,setTier] = useState(0);
-  const categoryRail = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
-  const initialEvent = useRef(Boolean(selected));
   const results = searchEvents(events.filter(event=>!savedOnly || saved.includes(event.id)),filters,new Date(),saved);
   const active = ['q','city','date','category','price','format','organizer','max'].filter(key=>filters[key]);
   const assist = !savedOnly && !active.length && saved.length > 0;
@@ -132,7 +130,7 @@ function App() {
   function open(event:Event) {setSelected(event);setTier(0);setModal('event');sync(filters,savedOnly,event.id);}
   function close() {
     if(modal==='event') sync(filters,savedOnly,undefined,true);
-    setModal(null);setSelected(undefined);initialEvent.current=false;
+    setModal(null);setSelected(undefined);
   }
   function openLink(event:Event,click:React.MouseEvent) {
     if(click.button!==0 || click.metaKey || click.ctrlKey || click.shiftKey || click.altKey) return;
@@ -174,7 +172,7 @@ function App() {
         </form>
         <section className="categories" aria-labelledby="categories-title">
           <h2 id="categories-title">Explore by category</h2>
-          <div className="category-rail" ref={categoryRail}>{['',...categories].map(category=><button type="button" className="pill" key={category} aria-pressed={filters.category===category} onClick={()=>update({...filters,category})}>{category||'All events'}</button>)}</div>
+          <div className="category-rail">{['',...categories].map(category=><button type="button" className="pill" key={category} aria-pressed={filters.category===category} onClick={()=>update({...filters,category})}>{category||'All events'}</button>)}</div>
         </section>
       </>}
       <section className="results" aria-labelledby="results-title">
