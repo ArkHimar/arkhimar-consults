@@ -30,14 +30,17 @@ test('generated public pages load the approved Inter and Syne font families',asy
   assert.doesNotMatch(projects,/font-family:[^;]*(monospace|Courier)/i);
 });
 
-test('every public page exposes signup and shared account controls',async()=>{
-  for(const route of indexableRoutes){
+test('ArkHimar public pages expose shared account controls while Ticketn remains independent',async()=>{
+  for(const route of indexableRoutes.filter(route=>route!=='/ticketn')){
     const file=route==='/'?'dist/index.html':`dist${route}/index.html`;
     const html=await readFile(file,'utf8');
     assert.match(html,/data-auth-nav[^>]+href="\/pm\/login\/\?mode=signup"/,`missing signup control: ${route}`);
     assert.match(html,/src="\/runtime-config\.js"/,`missing auth config: ${route}`);
     assert.match(html,/src="\/auth-nav\.js"/,`missing account behavior: ${route}`);
   }
+  const ticketn=await readFile('dist/ticketn/index.html','utf8');
+  assert.doesNotMatch(ticketn,/data-auth-nav|src="\/auth-nav\.js"|href="\/pm\//);
+  assert.match(ticketn,/data-open-access/);
 });
 
 test('architecture navigation links directly to ArkHimar PM',async()=>{

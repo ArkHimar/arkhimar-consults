@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#5c0f27">
+  <meta name="description" content="Ticketn is a modern event discovery and ticketing experience built for unforgettable moments.">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://www.arkhimar.com/ticketn">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ticketn">
+  <meta property="og:title" content="Ticketn — Life happens live">
+  <meta property="og:description" content="Discover extraordinary events. Make unforgettable memories.">
+  <meta property="og:url" content="https://www.arkhimar.com/ticketn">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Ticketn — Life happens live">
+  <meta name="twitter:description" content="Discover extraordinary events. Make unforgettable memories.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./ticketn.css">
+  <title>Ticketn — Life happens live</title>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="ticketn-header" data-header>
+    <a class="brand" href="./index.html" aria-label="Ticketn home">ticketn<span>.</span></a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="ticketn-nav" data-menu>
+      <span></span><span></span><span></span><span class="sr-only">Open navigation</span>
+    </button>
+    <nav class="ticketn-nav" id="ticketn-nav" aria-label="Main navigation">
+      <a href="/ticketn/events">Discover</a>
+      <a href="#experience">Why Ticketn</a>
+      <a href="#organize">Organize</a>
+      <a href="/ticketn/sign-in">Sign In</a>
+      <a class="nav-action" href="/ticketn/sign-in?view=sign-up">Sign Up</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-aura" aria-hidden="true"></div>
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span></span> Experiences without limits</p>
+          <h1 id="hero-title">Life happens<br><em>live.</em></h1>
+          <p class="hero-caption">Discover extraordinary events. Make unforgettable memories.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="/ticketn/sign-in?view=sign-up">Sign Up <span aria-hidden="true">↗</span></a>
+            <a class="button button-secondary" href="/ticketn/events">Find Events <span aria-hidden="true">↗</span></a>
+          </div>
+          <p class="launch-note"><span aria-hidden="true"></span> Early access is opening soon</p>
+        </div>
+
+        <div class="ticket-stage">
+          <div class="orbit orbit-one" aria-hidden="true"></div>
+          <div class="orbit orbit-two" aria-hidden="true"></div>
+          <div class="ticket-shadow" aria-hidden="true"></div>
+          <div class="hero-ticket-shell" id="holographic-ticket">
+            <img class="hero-ticket-fallback" src="./ticket-art/signature.svg" width="741" height="425" alt="Decorative Ticketn ticket. The Live Experience. Be there. Live it. Admit one.">
+            <div id="holographic-ticket-root"></div>
+          </div>
+        </div>
+      </div>
+      <a class="scroll-cue" href="#discover"><span>Scroll to discover</span><i aria-hidden="true"></i></a>
+    </section>
+
+    <section class="warp-discovery" id="discover" aria-labelledby="discover-title">
+      <header class="warp-heading">
+        <p class="eyebrow light">The world is your event</p>
+        <h2 id="discover-title">Find your kind of <em>extraordinary.</em></h2>
+        <p>Whatever moves you, there's an experience waiting.</p>
+      </header>
+      <div id="louis-warp-root"></div>
+      <ul class="louis-category-fallback" aria-label="Event categories">
+        <li>Music &amp; Live Shows</li>
+        <li>Arts &amp; Culture</li>
+        <li>Sports &amp; Adventure</li>
+        <li>Business &amp; Networking</li>
+      </ul>
+      <a class="button warp-cta" href="/ticketn/events">Explore Events <span aria-hidden="true">↗</span></a>
+    </section>
+
+    <section class="warp-discovery custom-discovery" id="more-experiences" aria-labelledby="more-experiences-title">
+      <header class="warp-heading">
+        <h2 id="more-experiences-title">More ways to <em>get together.</em></h2>
+        <p>Explore community gatherings, classes, food events and live comedy.</p>
+      </header>
+      <div class="warp-carousel" data-warp role="region" aria-roledescription="carousel" aria-label="Event categories">
+        <div class="warp-stage" data-warp-stage>
+          <canvas data-warp-canvas aria-hidden="true" hidden></canvas>
+          <div class="warp-cards">
+            <article class="warp-card" data-warp-card style="--card-color:#9c1743;--card-light:#e65e96">
+              <p>Comedy &amp; Entertainment</p><h3>Laugh out.</h3><p>Stand-up, improv and variety shows.</p><small>Comedy nights</small>
+            </article>
+            <article class="warp-card" data-warp-card style="--card-color:#653a91;--card-light:#b794d9">
+              <p>Community &amp; Faith</p><h3>Find your people.</h3><p>Meetups and faith gatherings.</p><small>Community gatherings</small>
+            </article>
+            <article class="warp-card" data-warp-card style="--card-color:#075e59;--card-light:#49bda5">
+              <p>Classes &amp; Workshops</p><h3>Try a skill.</h3><p>Hands-on classes for curious people.</p><small>Hands-on learning</small>
+            </article>
+            <article class="warp-card" data-warp-card style="--card-color:#946136;--card-light:#e3b775">
+              <p>Food &amp; Lifestyle</p><h3>Dig in.</h3><p>Tastings, pop-ups and food festivals.</p><small>Food and drink</small>
+            </article>
+          </div>
+        </div>
+        <div class="warp-controls" data-warp-controls hidden>
+          <button type="button" data-warp-prev aria-label="Previous category">←</button>
+          <div class="warp-dots" data-warp-dots role="group" aria-label="Choose a category"></div>
+          <button type="button" data-warp-next aria-label="Next category">→</button>
+          <button type="button" data-warp-pause aria-label="Pause carousel">Ⅱ</button>
+        </div>
+        <p class="sr-only" data-warp-status role="status"></p>
+      </div>
+      <div class="warp-listings" id="event-listings" tabindex="-1">
+        <p>No public events are listed yet. Check back for Ticketn’s first events.</p>
+      </div>
+    </section>
+
+    <section class="moments" id="moments" aria-labelledby="moments-title">
+      <header class="moments-heading">
+        <p class="eyebrow dark">The Ticketn Experience</p>
+        <h2 id="moments-title">Some moments stay forever.</h2>
+        <p>Discover experiences worth remembering.</p>
+      </header>
+      <div id="moments-root"></div>
+      <div class="moments-fallback">
+        <img src="./media/moments-music.jpg" width="589" height="441" alt="A concert audience under magenta stage lighting" loading="lazy" decoding="async">
+        <ul aria-label="Journal categories">
+          <li>Music &amp; Live Entertainment</li><li>Business &amp; Networking</li>
+          <li>Arts &amp; Culture</li><li>Sports &amp; Adventure</li>
+          <li>Faith &amp; Community</li><li>Lifestyle &amp; Social Experiences</li>
+        </ul>
+      </div>
+      <a class="button moments-cta" href="#event-listings">Find Events <span aria-hidden="true">↗</span></a>
+    </section>
+
+    <section class="experience" id="experience" aria-labelledby="experience-title">
+      <div class="experience-heading">
+        <p class="eyebrow light"><span></span> More than entry</p>
+        <h2 id="experience-title">One ticket.<br>Every part of the <em>experience.</em></h2>
+      </div>
+      <div class="feature-list">
+        <article><span>01</span><div><h3>Discover what moves you</h3><p>Browse events by category, place and date without getting lost in the noise.</p></div></article>
+        <article><span>02</span><div><h3>Keep access close</h3><p>Your digital ticket is clear, secure and ready when the doors open.</p></div></article>
+        <article><span>03</span><div><h3>Enter with confidence</h3><p>Fast QR verification helps make arrival feel as good as the event itself.</p></div></article>
+      </div>
+    </section>
+
+    <section class="organizer" id="organize" aria-labelledby="organize-title">
+      <div class="organizer-visual" aria-hidden="true">
+        <div class="scan-card">
+          <div class="scan-ring"><span>✓</span></div>
+          <strong>Check-in successful</strong>
+          <small>TK-2026-001284</small>
+        </div>
+        <div class="mini-stat stat-one"><span>Checked in</span><strong>1,842</strong></div>
+        <div class="mini-stat stat-two"><span>Attendance</span><strong>75.2%</strong></div>
+      </div>
+      <div class="organizer-copy">
+        <p class="eyebrow dark"><span></span> Built for organisers too</p>
+        <h2 id="organize-title">Run the room.<br>Not the paperwork.</h2>
+        <p>Create events, manage attendees and keep every entrance moving with simple tools built for real event days.</p>
+        <button class="text-action" type="button" data-open-access>Get early access <span aria-hidden="true">↗</span></button>
+      </div>
+    </section>
+
+    <section class="closing" aria-labelledby="closing-title">
+      <div class="closing-orb" aria-hidden="true"></div>
+      <p class="brand closing-brand">ticketn<span>.</span></p>
+      <h2 id="closing-title">Don’t just hear about it.<br><em>Be there.</em></h2>
+      <p>Extraordinary experiences are closer than you think.</p>
+      <a class="button button-light" href="/ticketn/sign-in?view=sign-up">Sign Up <span aria-hidden="true">↗</span></a>
+    </section>
+  </main>
+
+  <footer class="ticketn-footer">
+    <a class="brand" href="./index.html">ticketn<span>.</span></a>
+    <p>Life happens live.</p>
+    <div><a href="/ticketn/events">Discover</a><a href="#organize">For organisers</a><button type="button" data-open-access>Early access</button></div>
+    <small>© 2026 Ticketn. A new way to experience what matters.</small>
+  </footer>
+
+  <dialog class="access-dialog" data-access-dialog aria-labelledby="access-title">
+    <button class="dialog-close" type="button" data-close-access aria-label="Close early access dialog">×</button>
+    <p class="eyebrow dark"><span></span> Ticketn early access</p>
+    <h2 id="access-title">Be first in line.</h2>
+    <p>Ticketn is taking shape. Registration will open here soon; for now, explore the experience and check back for the first release.</p>
+    <button class="button button-primary" type="button" data-close-access>Keep exploring</button>
+  </dialog>
+
+  <script src="./ticketn.js" defer></script>
+  <script src="./warp-carousel.js" defer></script>
+</body>
+</html>

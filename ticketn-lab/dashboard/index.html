@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ticketn organizer workspace demonstration.">
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="stylesheet" href="/ticketn/dashboard/dashboard.css">
+  <title>Organizer workspace · Ticketn</title>
+</head>
+<body>
+  <a class="skip" href="#workspace">Skip to workspace</a>
+  <header class="topbar">
+    <a class="brand" href="/ticketn">ticketn<span>.</span></a>
+    <nav aria-label="Organizer workspace">
+      <a href="#overview">Overview</a><a href="#events">Events</a><a href="#tickets">Tickets</a>
+      <a href="#attendees">Attendees</a><a href="#scan">Check-in</a>
+    </nav>
+    <button id="theme" type="button" aria-pressed="false">Dark mode</button>
+  </header>
+  <main id="workspace">
+    <div class="intro">
+      <div><p class="label">Organizer workspace</p><h1>Make every event count.</h1>
+      <p class="muted">Demo workspace. Sample data and changes stay in this browser.</p></div>
+      <button class="primary" id="create" type="button">Create event</button>
+    </div>
+    <noscript><p>Enable JavaScript to use this dashboard demo.</p></noscript>
+    <div id="dashboard"></div>
+  </main>
+  <dialog id="event-dialog" aria-labelledby="event-dialog-title">
+    <form id="event-form">
+      <h2 id="event-dialog-title">Create event</h2>
+      <label>Event name<input name="title" required maxlength="100"></label>
+      <div class="form-columns">
+        <label>Date<input name="date" type="date" required></label>
+        <label>City or venue<input name="venue" required maxlength="100"></label>
+      </div>
+      <div class="form-columns">
+        <label>Capacity<input name="capacity" type="number" min="1" max="1000000" required></label>
+        <label>Ticket price (₦)<input name="price" type="number" min="0" max="100000000" step="1" required></label>
+      </div>
+      <label>Status<select name="status"><option value="draft">Draft</option><option value="published">Published in demo</option><option value="cancelled">Cancelled</option></select></label>
+      <p class="form-error" id="event-error" role="alert"></p>
+      <div class="actions"><button type="button" id="cancel">Cancel</button><button class="primary" type="submit">Save event</button></div>
+    </form>
+  </dialog>
+  <script type="module" src="/ticketn/dashboard/dashboard.js"></script>
+</body>
+</html>

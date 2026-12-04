@@ -6,10 +6,11 @@ import {preparePortfolio} from './portfolio.mjs';
 const output='dist';
 await rm(output,{recursive:true,force:true});
 await mkdir(output,{recursive:true});
-for(const entry of ['index.html','404.html','styles.css','app.js','analytics.js','success-toast.js','robots.txt','sitemap.xml','llms.txt','site.webmanifest','favicon.svg','favicon-32.png','apple-touch-icon.png','assets','lib','resources','start-a-project','carcare','portfolio','project-management','pm','share'])await cp(entry,`${output}/${entry}`,{recursive:true});
+for(const entry of ['index.html','404.html','styles.css','app.js','analytics.js','success-toast.js','robots.txt','sitemap.xml','llms.txt','site.webmanifest','favicon.svg','favicon-32.png','apple-touch-icon.png','assets','lib','resources','start-a-project','carcare','portfolio','project-management','pm','share','ticketn'])await cp(entry,`${output}/${entry}`,{recursive:true});
 await cp('carcare/customer',`${output}/carcare/feedback`,{recursive:true});
 await cp('carcare/staff',`${output}/carcare/complete`,{recursive:true});
 await preparePortfolio(output);
+if(process.env.VERCEL_ENV!=='production')await cp('ticketn-lab/dashboard',`${output}/ticketn/dashboard`,{recursive:true});
 
 const publicConfig={supabaseUrl:process.env.PUBLIC_SUPABASE_URL||'',supabaseAnonKey:process.env.PUBLIC_SUPABASE_ANON_KEY||'',googleAnalyticsId:process.env.PUBLIC_GOOGLE_ANALYTICS_ID||'',paymentsEnabled:Boolean(process.env.PAYSTACK_SECRET_KEY)};
 await writeFile(`${output}/runtime-config.js`,`globalThis.__ARKHIMAR_CONFIG__=${JSON.stringify(publicConfig)};\n`);
@@ -18,10 +19,50 @@ await build({entryPoints:['pm/pm.js','pm/auth.js'],outdir:`${output}/pm`,entryNa
 await build({entryPoints:['carcare/admin/admin.js'],outfile:`${output}/carcare/admin/admin.js`,bundle:true,format:'esm',target:['es2022'],minify:true,sourcemap:false,legalComments:'none'});
 await build({entryPoints:['portfolio/projects.js'],outfile:`${output}/portfolio/projects.js`,bundle:true,format:'esm',target:['es2022'],minify:true,sourcemap:false,legalComments:'none'});
 await build({entryPoints:['portfolio/admin.js'],outfile:`${output}/portfolio/admin.js`,bundle:true,format:'esm',target:['es2022'],minify:true,sourcemap:false,legalComments:'none'});
+await build({
+  entryPoints:['ticketn-src/discovery.tsx'],
+  outfile:`${output}/ticketn/louis-discovery.js`,
+  bundle:true,
+  format:'iife',
+  target:['es2022'],
+  minify:true,
+  legalComments:'eof'
+});
+const ticketnUrl = process.env.PUBLIC_TICKETN_SUPABASE_URL?.trim() || '';
+const ticketnKey = process.env.PUBLIC_TICKETN_SUPABASE_ANON_KEY?.trim() || '';
+if (ticketnUrl && !/^https:\/\/[a-z0-9]+\.supabase\.co\/?$/i.test(ticketnUrl)) {
+  throw new Error('Ticketn requires a dedicated https://<project>.supabase.co URL.');
+}
+if (ticketnKey && !ticketnKey.startsWith('sb_publishable_')) {
+  let role;
+  try { role = JSON.parse(Buffer.from(ticketnKey.split('.')[1], 'base64url')).role; } catch {}
+  if (role !== 'anon') throw new Error('Only a Ticketn publishable or anon key can enter the browser build.');
+}
+const arkhimarUrl = String(publicConfig.supabaseUrl || process.env.SUPABASE_URL || '').trim().replace(/\/$/, '').toLowerCase();
+if (ticketnUrl && ticketnUrl.replace(/\/$/, '').toLowerCase() === arkhimarUrl) {
+  throw new Error('Ticketn authentication requires a separate Supabase project.');
+}
+const publicLink = (value) => value && /^https:\/\/[^\s]+$/.test(value) ? value : '';
+await writeFile(`${output}/ticketn/sign-in/config.js`, `globalThis.__TICKETN_AUTH__ = ${JSON.stringify({
+  url: ticketnUrl,
+  key: ticketnKey,
+  google: process.env.PUBLIC_TICKETN_GOOGLE_ENABLED === 'true',
+  privacy: publicLink(process.env.PUBLIC_TICKETN_PRIVACY_URL),
+  terms: publicLink(process.env.PUBLIC_TICKETN_TERMS_URL),
+  help: publicLink(process.env.PUBLIC_TICKETN_HELP_URL),
+})};\n`);
+await build({
+  entryPoints: ['ticketn-src/auth.tsx'], outfile: `${output}/ticketn/sign-in/auth.js`,
+  bundle: true, format: 'iife', target: ['es2022'], minify: true, legalComments: 'eof',
+});
+await build({
+  entryPoints: ['ticketn-src/market.tsx'], outfile: `${output}/ticketn/events/market.js`,
+  bundle: true, format: 'iife', target: ['es2022'], minify: true,
+});
 const seoIndexable=process.env.SEO_INDEXABLE==='true'&&process.env.VERCEL_ENV==='production';
 await renderSeo(output,{indexable:seoIndexable,verification:seoIndexable?(process.env.GOOGLE_SITE_VERIFICATION||''):''});
 async function installSuccessToasts(directory){
-  if(directory===`${output}/portfolio/admin`)return;
+  if(directory===`${output}/portfolio/admin` || directory===`${output}/ticketn/sign-in` || directory===`${output}/ticketn/events`)return;
   for(const entry of await readdir(directory,{withFileTypes:true})){
     const path=`${directory}/${entry.name}`;
     if(entry.isDirectory())await installSuccessToasts(path);

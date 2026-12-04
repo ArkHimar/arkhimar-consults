@@ -60,7 +60,7 @@ for(const resource of pmWorkflowPacks)pmPages[`/project-management/workflow-pack
 export const pages=new Map([...Object.entries(architecturePages),...Object.entries(pmPages)]);
 for(const [slug,name,description] of services){pages.set(`/services/${slug}`,[`${name} | ArkHimar Consult`,`${description} Discuss your project with ArkHimar Consult in Lagos, Nigeria.`]);}
 
-export const indexableRoutes=[...pages.keys()];
+export const indexableRoutes=[...pages.keys(),'/ticketn'];
 const portfolioRoutes=['/portfolio','/portfolio/automation','/portfolio/development','/portfolio/architecture','/portfolio/architecture/symmetry-court-apartments','/portfolio/design'];
 
 export function canonicalFor(route='/'){
@@ -69,6 +69,7 @@ export function canonicalFor(route='/'){
 }
 
 export function pageMeta(route){
+  if(route==='/ticketn')return {route,title:'Ticketn — Life happens live',description:'Ticketn is a modern event discovery and ticketing experience built for unforgettable moments.',canonical:canonicalFor(route),image:null,imageAlt:'Ticketn — Life happens live'};
   const value=pages.get(route);
   if(!value) return null;
   const isPm=route.startsWith('/project-management');

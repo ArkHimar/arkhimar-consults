@@ -96,6 +96,18 @@ export async function renderSeo(output,{indexable=false,verification=''}={}){
   for(const suffix of ['features','pricing','demo','templates','resources','tools','solutions','compare','security','changelog','early-access','privacy','terms'])existing[`/project-management/${suffix}`]=`project-management/${suffix}/index.html`;
   for(const [route,file] of Object.entries(existing)){const path=`${output}/${file}`;const html=await readFile(path,'utf8');await writeFile(path,applySeo(html,route,{indexable,verification}));}
   for(const file of ['pm/index.html','pm/login/index.html']){const path=`${output}/${file}`;let html=await readFile(path,'utf8');html=html.replace(/<meta name="robots"[^>]*>/i,'<meta name="robots" content="noindex,nofollow">');await writeFile(path,html);}
+  const ticketnPath=`${output}/ticketn/index.html`;
+  const ticketnHtml=await readFile(ticketnPath,'utf8');
+  // Keep the source usable as a local file and resolve hosted assets from the slashless URL.
+  await writeFile(ticketnPath,ticketnHtml
+    .replace('href="./ticketn.css"', 'href="/ticketn/ticketn.css"')
+    .replace('src="./ticketn.js"', 'src="/ticketn/ticketn.js"')
+    .replace('src="./warp-carousel.js"', 'src="/ticketn/warp-carousel.js"')
+    .replace('src="./ticket-art/signature.svg"', 'src="/ticketn/ticket-art/signature.svg"')
+    .replace('src="./media/moments-music.jpg"', 'src="/ticketn/media/moments-music.jpg"')
+    .replace('</body>', '<script src="/ticketn/louis-discovery.js" defer></script>\n</body>')
+    .replaceAll('href="./index.html"', 'href="/ticketn"')
+    .replace(/<meta name="robots"[^>]*>/i,`<meta name="robots" content="${indexable?'index,follow,max-image-preview:large':'noindex,nofollow'}">`));
   await writeFile(`${output}/robots.txt`,robotsText(indexable));
   await writeFile(`${output}/sitemap.xml`,indexable?sitemapXml(indexableRoutes):sitemapXml([]));
 }
