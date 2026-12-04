@@ -1,5 +1,20 @@
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 
+const closingTicket = document.querySelector('[data-closing-ticket]');
+const resetClosingTilt = () => {
+  closingTicket?.style.removeProperty('--ticket-x');
+  closingTicket?.style.removeProperty('--ticket-y');
+};
+closingTicket?.addEventListener('pointermove', event => {
+  if (event.pointerType !== 'mouse' || reducedMotion.matches) return;
+  const {left, top, width, height} = closingTicket.getBoundingClientRect();
+  closingTicket.style.setProperty('--ticket-x', `${(0.5 - (event.clientY - top) / height) * 18}deg`);
+  closingTicket.style.setProperty('--ticket-y', `${((event.clientX - left) / width - 0.5) * 22}deg`);
+});
+closingTicket?.addEventListener('pointerleave', resetClosingTilt);
+closingTicket?.addEventListener('pointercancel', resetClosingTilt);
+reducedMotion.addEventListener('change', resetClosingTilt);
+
 const header=document.querySelector('[data-header]');
 const updateHeader=()=>header?.classList.toggle('scrolled',scrollY>36);
 addEventListener('scroll',updateHeader,{passive:true});updateHeader();

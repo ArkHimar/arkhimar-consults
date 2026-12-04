@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="741" height="425" viewBox="0 0 741 425">
+  <defs>
+    <linearGradient id="paper" x2=".2" y2="1">
+      <stop stop-color="#fffdfa"/><stop offset="1" stop-color="#f4e7ea"/>
+    </linearGradient>
+    <linearGradient id="foil" x1="0" y1=".6" x2="1" y2=".9">
+      <stop stop-color="#ffe7b6" stop-opacity=".35"/>
+      <stop offset=".42" stop-color="#ffdef5" stop-opacity=".68"/>
+      <stop offset=".70" stop-color="#d5f8ff" stop-opacity=".78"/>
+      <stop offset="1" stop-color="#f0d6ff" stop-opacity=".22"/>
+    </linearGradient>
+    <pattern id="barcode" width="13" height="48" patternUnits="userSpaceOnUse">
+      <path fill="#731730" d="M0 0h2v48H0zM5 0h3v48H5zM11 0h1v48h-1z"/>
+    </pattern>
+    <path id="shape" d="M30 0h554a12 12 0 0 0 24 0h103q30 0 30 30v365q0 30-30 30H608a12 12 0 0 0-24 0H30q-30 0-30-30V30Q0 0 30 0Z"/>
+  </defs>
+  <use href="#shape" fill="url(#paper)"/>
+  <use href="#shape" fill="url(#foil)"/>
+  <path d="M596 20v385" fill="none" stroke="#7a1230" stroke-opacity=".36" stroke-dasharray="4 4"/>
+  <g fill="#74132f" font-family="Inter, Arial, sans-serif">
+    <g font-size="12" font-weight="700" letter-spacing="1.7">
+      <text x="36" y="48">ADMIT ONE</text>
+      <text x="553" y="48" text-anchor="end">LAGOS · NG</text>
+    </g>
+    <text x="38" y="150" font-size="22">Your ticket to</text>
+    <text x="34" y="225" font-size="82" font-weight="800" letter-spacing="-5">more.</text>
+    <rect x="490" y="80" width="65" height="65" rx="17"/>
+    <text x="522.5" y="126" text-anchor="middle" font-size="46" font-weight="800" fill="#fff">t</text>
+    <g font-size="11" font-weight="700" letter-spacing="1.1">
+      <text x="38" y="369" opacity=".65">EXPERIENCE</text><text x="38" y="391">LIVE / 001</text>
+      <text x="174" y="369" opacity=".65">ACCESS</text><text x="174" y="391">ALL AREAS</text>
+      <text transform="translate(707 382) rotate(-90)">ADMIT ONE</text>
+      <text transform="translate(638 382) rotate(-90)" opacity=".73">NO. 26001</text>
+    </g>
+    <text transform="translate(707 109) rotate(-90)" font-size="24" font-weight="800">ticketn.</text>
+  </g>
+  <rect x="460" y="354" width="95" height="36" fill="url(#barcode)"/>
+  <rect width="114" height="38" transform="translate(686 150) rotate(90)" fill="url(#barcode)"/>
+</svg>

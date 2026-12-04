@@ -205,3 +205,33 @@
 
 .ticketn-nav > a.nav-action { padding: 11px 20px; }
 .ticketn-nav > a.nav-action::after { content: none; }
+
+.closing-ticket {
+  position: relative;
+  isolation: isolate;
+  perspective: 1000px;
+  width: min(100%, 620px);
+  margin-top: 32px;
+  padding: clamp(20px, 5vw, 48px) clamp(12px, 4vw, 36px);
+}
+.closing-ticket::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 8% 2%;
+  border: 1px solid #ffdfeb30;
+  border-radius: 50%;
+  transform: rotate(-19deg);
+  pointer-events: none;
+}
+.closing-ticket img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 26px 25px #1f071290);
+  transform: rotateX(var(--ticket-x, -3deg)) rotateY(var(--ticket-y, -7deg)) rotateZ(-5deg);
+  transition: transform 220ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .closing-ticket img { transform: rotateZ(-3deg); transition: none; }
+}
