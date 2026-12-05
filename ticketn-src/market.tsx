@@ -1,15 +1,16 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {QRCodeSVG} from 'qrcode.react';
-import {categories, eventUrl, events, filterLabel, localDay, locations, marketPath, organizers, readFilters, searchEvents} from './market-catalog.mjs';
+import {categories, eventUrl, events as samples, filterLabel, localDay, locations, marketPath, organizers, publishedEvent, readFilters, searchEvents} from './market-catalog.mjs';
 
-type Event = typeof events[number];
+type Event = typeof samples[number] | ReturnType<typeof publishedEvent>;
 type Filters = ReturnType<typeof readFilters>;
 type Dialog = 'filters'|'compare'|'event'|null;
-const money = (amount:number) => amount ? '₦'+new Intl.NumberFormat('en-NG').format(amount) : 'Free';
+const money = (amount:number|null) => amount === null ? 'Not listed' : amount ? '₦'+new Intl.NumberFormat('en-NG').format(amount) : 'Free';
 const fmtDate = new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Lagos',weekday:'short',day:'numeric',month:'short'});
 const fmtTime = new Intl.DateTimeFormat('en-NG',{timeZone:'Africa/Lagos',hour:'numeric',minute:'2-digit',hour12:true});
-const dateText = (event:Event) => fmtDate.format(new Date(event.start)) + ' · ' + fmtTime.format(new Date(event.start)).toUpperCase();
+const dateText = (event:Event) => fmtDate.format(new Date(event.start)) + (event.preview ? ' · ' + fmtTime.format(new Date(event.start)).toUpperCase() : '');
+const venueText = (event:Event) => event.preview && event.city !== 'Online' ? event.venue + ', ' + event.city : event.venue;
 const params = () => new URLSearchParams(location.search);
 const empty = () => readFilters(new URLSearchParams());
 const monthLabel = new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',month:'long',year:'numeric'});
@@ -17,8 +18,63 @@ const savedKey = 'ticketn.saved-events.v1';
 function loadSaved():string[] {
   try {
     const saved = JSON.parse(localStorage.getItem(savedKey) ?? '[]');
-    return Array.isArray(saved) ? events.filter(event=> saved.includes(event.id)).map(event=>event.id) : [];
+    return Array.isArray(saved) ? [...new Set(saved.filter(id => typeof id === 'string' && /^[a-z0-9-]{1,80}$/.test(id)))] : [];
   } catch { return []; }
+}
+
+const publicConfig = (globalThis as typeof globalThis & {__TICKETN_AUTH__?: {url?:string; key?:string}}).__TICKETN_AUTH__;
+const hasPublicFeed = Boolean(publicConfig?.url && publicConfig?.key);
+
+async function loadPublished(signal: AbortSignal): Promise<Event[]> {
+  const pageSize = 500;
+  const output: Event[] = [];
+  const url = new URL('/rest/v1/ticketn_discovery_events', publicConfig!.url);
+  url.searchParams.set('select', 'id,title,venue,date');
+  url.searchParams.set('order', 'date.asc,id.asc');
+  url.searchParams.set('limit', String(pageSize));
+  for (let offset = 0; ; offset += pageSize) {
+    url.searchParams.set('offset', String(offset));
+    const response = await fetch(url, {headers: {apikey: publicConfig!.key!}, cache: 'no-store', signal});
+    if (!response.ok) throw new Error('Live event feed unavailable');
+    const rows = await response.json();
+    if (!Array.isArray(rows)) throw new Error('Invalid live event feed');
+    output.push(...rows.map(publishedEvent));
+    if (rows.length < pageSize) return output;
+  }
+}
+
+function usePublishedEvents() {
+  const [published, setPublished] = useState<Event[]>([]);
+  const [status, setStatus] = useState(hasPublicFeed ? 'loading' : 'preview');
+  useEffect(() => {
+    if (!hasPublicFeed) return;
+    let pending: AbortController | undefined;
+    let active = true;
+    const refresh = async () => {
+      if (pending || document.hidden) return;
+      const request = new AbortController();
+      pending = request;
+      const timeout = setTimeout(() => request.abort(), 10000);
+      try {
+        const events = await loadPublished(request.signal);
+        if (active) { setPublished(events); setStatus('ready'); }
+      } catch {
+        if (active) { setPublished([]); setStatus('unavailable'); }
+      } finally { clearTimeout(timeout); pending = undefined; }
+    };
+    void refresh();
+    const timer = setInterval(refresh, 15000);
+    for (const event of ['online', 'focus', 'pageshow']) window.addEventListener(event, refresh);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      active = false;
+      pending?.abort();
+      clearInterval(timer);
+      for (const event of ['online', 'focus', 'pageshow']) window.removeEventListener(event, refresh);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, []);
+  return {published, status};
 }
 
 const paths = {
@@ -37,17 +93,17 @@ function Icon({name,size=18,filled=false}:{name:keyof typeof paths;size?:number;
 function Art({event}:{event:Event}) {
   return <div className={'cover '+event.tone} aria-hidden="true">
     <span>TICKETN / EXPERIENCE</span>
-    <strong>{event.artwork.split('|').map((line:string)=><React.Fragment key={line}>{line}<br/></React.Fragment>)}</strong>
+    <strong>{event.preview ? event.artwork.split('|').map((line:string)=><React.Fragment key={line}>{line}<br/></React.Fragment>) : event.name}</strong>
   </div>;
 }
 function Card({event,saved,compared,onSave,onOpen,onCompare}:{event:Event;saved:boolean;compared:boolean;onSave:()=>void;onOpen:(e:React.MouseEvent)=>void;onCompare:()=>void}) {
   return <article className="event-card">
     <div className="cover-wrap"><Art event={event}/><button type="button" className="save" aria-label={(saved?'Remove ':'Save ')+event.name+(saved?' from saved events':'')} aria-pressed={saved} onClick={onSave}><Icon name="heart" filled={saved} size={19}/></button></div>
     <div className="card-content">
-      <p className="category-label">{event.category} <span>· {event.format}</span></p>
+      <p className="category-label">{event.preview ? <>{event.category} <span>· {event.format} · Sample</span></> : 'Published event'}</p>
       <h3><a href={eventUrl(event.id)} onClick={onOpen}>{event.name}</a></h3>
       <p className="date"><time dateTime={event.start}>{dateText(event)}</time></p>
-      <p className="venue">{event.city==='Online'?'Online':event.venue+', '+event.city}</p>
+      <p className="venue">{venueText(event)}</p>
       <div className="card-bottom">
         <div><small>{event.price?'FROM':'ADMISSION'}</small><strong>{money(event.price)}</strong></div>
         <a className="button primary compact" href={eventUrl(event.id)} onClick={onOpen}>View event <Icon name="arrow" size={14}/></a>
@@ -74,7 +130,7 @@ function Calendar({items,open}:{items:Event[];open:(event:Event)=>void}) {
   }
   return <section className="agenda" aria-label="Calendar agenda">
     <div className="month-navigation"><button className="button" onClick={()=>shift(-1)} aria-label="Previous month">←</button><h3 aria-live="polite">{monthLabel.format(date)}</h3><button className="button" onClick={()=>shift(1)} aria-label="Next month">→</button></div>
-    {groups.length ? groups.map(day=><section key={day}><h4>{fmtDate.format(new Date(day+'T12:00:00+01:00'))}</h4><ul>{monthEvents.filter(event=>event.start.startsWith(day)).map(event=><li key={event.id}><button className="text-button" onClick={()=>open(event)}>{event.name}</button><span>{fmtTime.format(new Date(event.start))} WAT · {event.city}</span></li>)}</ul></section>) : <p>No listings for this month.</p>}
+    {groups.length ? groups.map(day=><section key={day}><h4>{fmtDate.format(new Date(day+'T12:00:00+01:00'))}</h4><ul>{monthEvents.filter(event=>event.start.startsWith(day)).map(event=><li key={event.id}><button className="text-button" onClick={()=>open(event)}>{event.name}</button><span>{event.preview && fmtTime.format(new Date(event.start))+' WAT · '}{venueText(event)}</span></li>)}</ul></section>) : <p>No listings for this month.</p>}
   </section>;
 }
 
@@ -129,6 +185,8 @@ function EventRegistration({event}: {event: Event}) {
 }
 
 function App() {
+  const {published, status: feedStatus} = usePublishedEvents();
+  const events = [...published, ...samples];
   const [filters,setFilters] = useState(()=>readFilters(params()));
   const [draft,setDraft] = useState(filters);
   const [query,setQuery] = useState(filters.q);
@@ -137,8 +195,9 @@ function App() {
   const [saved,setSaved] = useState(loadSaved);
   const [compared,setCompared] = useState<string[]>([]);
   const [savedOnly,setSavedOnly] = useState(params().get('tab')==='saved');
-  const [selected,setSelected] = useState(events.find(item=>item.id===params().get('event')));
-  const [modal,setModal] = useState<Dialog>(selected?'event':null);
+  const [selectedId,setSelectedId] = useState(params().get('event'));
+  const selected = events.find(event=>event.id===selectedId);
+  const [modal,setModal] = useState<Dialog>(selectedId?'event':null);
   const [notice,setNotice] = useState('');
   const [limit,setLimit] = useState(6);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -160,8 +219,8 @@ function App() {
       const current=params();
       const next=readFilters(current);
       setFilters(next);setQuery(next.q);setCity(next.city);setDate(next.date);setSavedOnly(current.get('tab')==='saved');setLimit(6);
-      const match=events.find(event=>event.id===current.get('event'));
-      setSelected(match);setModal(match?'event':null);
+      const id=current.get('event');
+      setSelectedId(id);setModal(id?'event':null);
     };
     addEventListener('popstate',restore);
     return ()=>removeEventListener('popstate',restore);
@@ -177,10 +236,10 @@ function App() {
     try {localStorage.setItem(savedKey,JSON.stringify(next));} catch {setNotice('Saved for this visit. Browser storage is unavailable.');return;}
     setNotice(remove?event.name+' removed from saved events.':event.name+' saved on this device.');
   }
-  function open(event:Event) {setSelected(event);setModal('event');sync(filters,savedOnly,event.id);}
+  function open(event:Event) {setSelectedId(event.id);setModal('event');sync(filters,savedOnly,event.id);}
   function close() {
     if(modal==='event') sync(filters,savedOnly,undefined,true);
-    setModal(null);setSelected(undefined);
+    setModal(null);setSelectedId(null);
   }
   function openLink(event:Event,click:React.MouseEvent) {
     if(click.button!==0 || click.metaKey || click.ctrlKey || click.shiftKey || click.altKey) return;
@@ -237,8 +296,8 @@ function App() {
         </header>
         {!!active.length && <div className="active-filters">{active.map(key=><button className="pill" key={key} onClick={()=>update({...filters,[key]:''})} aria-label={'Remove '+key+' filter'}>{key==='max'?'Under '+money(Number(filters[key])):filterLabel(filters[key])} <Icon name="close" size={12}/></button>)}<button className="text-button" onClick={()=>update(empty())}>Clear all</button></div>}
         {assist && <p className="recommendation">Recommendations use the categories you’ve saved on this device.</p>}
-        <p className="result-meta" aria-live="polite"><span>{active.length || savedOnly ? results.length+' '+(results.length===1?'event':'events') : 'Featured experiences'}</span><span>Illustrative listings · Ticket sales unavailable</span></p>
-        {results.length===0 ? <div className="empty-state"><h3>{savedOnly?'Nothing saved yet.':'No events match your search.'}</h3><p>{savedOnly?'Save an event to find it here later.':'Try another keyword, location or date.'}</p><button className="button primary" onClick={()=>update(empty(),false)}>{savedOnly?'Explore events':'Clear filters'}</button></div> :
+        <p className="result-meta" aria-live="polite"><span>{active.length || savedOnly ? results.length+' '+(results.length===1?'event':'events') : 'Featured experiences'}</span><span>{feedStatus==='loading' ? 'Checking published events…' : feedStatus==='unavailable' ? 'Published events temporarily unavailable. Retrying automatically.' : 'Ticket sales unavailable'}</span></p>
+        {results.length===0 ? <div className="empty-state"><h3>{feedStatus==='loading'?'Loading published events…':feedStatus==='unavailable'?'Published events are temporarily unavailable.':savedOnly?'No saved events are available.':'No events match your search.'}</h3><p>{savedOnly?'Save an event to find it here later.':'Try another keyword, location or date.'}</p><button className="button primary" onClick={()=>update(empty(),false)}>{savedOnly?'Explore events':'Clear filters'}</button></div> :
           filters.view==='calendar' ? <Calendar items={results} open={open}/> :
             <div className={'event-grid '+(filters.view==='list'?'list':'')}>{results.slice(0,limit).map(event=><Card key={event.id} event={event} saved={saved.includes(event.id)} compared={compared.includes(event.id)} onSave={()=>save(event)} onCompare={()=>compare(event)} onOpen={click=>openLink(event,click)}/>)}</div>}
         {filters.view!=='calendar' && results.length>limit && <div className="load"><button className="button" onClick={()=>setLimit(limit+6)}>Load more events</button></div>}
@@ -255,14 +314,15 @@ function App() {
           <label>Maximum price (₦)<input type="number" min="0" max="99999999" step="1" value={draft.max} onChange={event=>setDraft({...draft,max:event.currentTarget.value})}/></label>
         </div><div className="modal-actions"><button type="button" className="button" onClick={()=>setDraft({...empty(),q:draft.q,sort:draft.sort,view:draft.view})}>Clear all</button><button className="button primary" type="submit">Apply filters</button></div>
       </form>}
-      {modal==='compare' && <><h2 id="dialog-title">Compare events</h2><div className="table-scroll"><table><thead><tr><th scope="col">Event</th>{events.filter(event=>compared.includes(event.id)).map(event=><th scope="col" key={event.id}>{event.name}</th>)}</tr></thead><tbody>{(['Date','Location','Format','From'] as const).map(row=><tr key={row}><th scope="row">{row}</th>{events.filter(event=>compared.includes(event.id)).map(event=><td key={event.id}>{{Date:dateText(event),Location:event.city,Format:event.format,From:money(event.price)}[row]}</td>)}</tr>)}</tbody></table></div><p className="preview-note">Illustrative listings for comparison.</p></>}
+      {modal==='compare' && <><h2 id="dialog-title">Compare events</h2><div className="table-scroll"><table><thead><tr><th scope="col">Event</th>{events.filter(event=>compared.includes(event.id)).map(event=><th scope="col" key={event.id}>{event.name}</th>)}</tr></thead><tbody>{(['Date','Location','Format','From'] as const).map(row=><tr key={row}><th scope="row">{row}</th>{events.filter(event=>compared.includes(event.id)).map(event=><td key={event.id}>{{Date:dateText(event),Location:venueText(event),Format:event.format || 'Not listed',From:money(event.price)}[row]}</td>)}</tr>)}</tbody></table></div></>}
+      {modal==='event' && !selected && <><h2 id="dialog-title">{feedStatus==='loading'?'Loading event…':'Event unavailable'}</h2><p>{feedStatus==='unavailable'?'Published events could not be loaded. Ticketn will retry automatically.':'Only currently published events are shown.'}</p></>}
       {modal==='event' && selected && <>
-        <Art event={selected}/><p className="category-label detail-label">{selected.category} · Sample event</p>
+        <Art event={selected}/><p className="category-label detail-label">{selected.preview ? selected.category+' · Sample event' : 'Published event'}</p>
         <h2 id="dialog-title">{selected.name}</h2>
-        <p className="date"><time dateTime={selected.start}>{dateText(selected)} WAT</time></p>
-        <p>{selected.venue}{selected.city==='Online'?'':', '+selected.city} · {selected.format}</p>
-        <p>{selected.description}</p><p>Example organizer <strong>{selected.organizer}</strong></p>
-        <EventRegistration key={selected.id} event={selected}/>
+        <p className="date"><time dateTime={selected.start}>{dateText(selected)}{selected.preview && ' WAT'}</time></p>
+        <p>{venueText(selected)}{selected.preview && ' · '+selected.format}</p>
+        {selected.preview ? <><p>{selected.description}</p><p>Example organizer <strong>{selected.organizer}</strong></p>
+          <EventRegistration key={selected.id} event={selected}/></> : <p className="preview-note">Tickets are not available through Ticketn for this event.</p>}
         <div className="modal-actions"><button className="button" onClick={()=>save(selected)}>{saved.includes(selected.id)?'Remove saved event':'Save event'}</button><button className="button" onClick={()=>void share(selected)}>Share event</button></div>
         <p role="status" className="inline-status">{notice}</p>
       </>}

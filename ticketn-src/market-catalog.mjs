@@ -19,6 +19,15 @@ export const events = samples.map(([id, name, artwork, category, start, venue, c
 }));
 
 export const locations = [...new Set(events.map(event => event.city))];
+export function publishedEvent(row) {
+  const venue = row.venue;
+  const city = locations.find(place => place === venue || venue.endsWith(', ' + place)) ?? '';
+  return {
+    id: row.id, name: row.title, artwork: row.title, start: row.date, venue, city,
+    category: '', organizer: '', description: '', format: '', price: null,
+    tone: 'plum', preview: false, featured: false, tiers: [],
+  };
+}
 export const organizers = [...new Set(events.map(event => event.organizer))].sort();
 export const filters = {
   q: null, city: locations, date: ['today','weekend','week','month'], category: categories,
@@ -63,15 +72,15 @@ export function searchEvents(catalog, state, now = new Date(), saved = []) {
       (!state.category || event.category === state.category) && (!state.city || event.city === state.city) &&
       (!state.date || matchesDate(event.start.slice(0,10))) &&
       (!state.price || (state.price === 'free' ? event.price === 0 : event.price > 0)) &&
-      (!state.max || event.price <= Number(state.max)) &&
+      (!state.max || (event.price !== null && event.price <= Number(state.max))) &&
       (!state.format || event.format === state.format) && (!state.organizer || event.organizer === state.organizer);
   });
   const dateOrder = (a,b) => Date.parse(a.start) - Date.parse(b.start);
   switch (state.sort) {
-    case 'price-low': return results.sort((a,b) => a.price - b.price || dateOrder(a,b));
-    case 'price-high': return results.sort((a,b) => b.price - a.price || dateOrder(a,b));
+    case 'price-low': return results.sort((a,b) => (a.price ?? Infinity) - (b.price ?? Infinity) || dateOrder(a,b));
+    case 'price-high': return results.sort((a,b) => (b.price ?? -Infinity) - (a.price ?? -Infinity) || dateOrder(a,b));
     case 'soonest': return results.sort(dateOrder);
-    default: return results.sort((a,b) => Number(preferred.has(b.category)) - Number(preferred.has(a.category)) || Number(b.featured) - Number(a.featured) || dateOrder(a,b));
+    default: return results.sort((a,b) => Number(a.preview) - Number(b.preview) || Number(preferred.has(b.category)) - Number(preferred.has(a.category)) || Number(b.featured) - Number(a.featured) || dateOrder(a,b));
   }
 }
 

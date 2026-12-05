@@ -53,6 +53,7 @@
       </div>
       <label>Capacity<input name="capacity" type="number" min="1" max="1000000" required></label>
       <label>Status<select name="status"><option value="draft">Draft</option><option value="published">Published in demo</option><option value="cancelled">Cancelled</option></select></label>
+      <p class="muted" id="discovery-publish-note" hidden>Published events appear in Event Discovery with their name, date and venue.</p>
       <label>Event cover (optional)<input name="cover" type="file" accept="image/jpeg,image/png,image/webp"><span class="muted">JPEG, PNG or WebP, up to 8 MB. Cropped to a square.</span></label>
       <p class="form-error" id="event-error" role="alert"></p>
       <div class="actions"><button type="button" id="cancel">Cancel</button><button class="primary" type="submit">Save event</button></div>

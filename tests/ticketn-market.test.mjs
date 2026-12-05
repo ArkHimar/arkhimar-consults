@@ -1,9 +1,20 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {events, eventUrl, localDay, readFilters, searchEvents} from '../ticketn-src/market-catalog.mjs';
+import {events, eventUrl, localDay, publishedEvent, readFilters, searchEvents} from '../ticketn-src/market-catalog.mjs';
 
 const filter = (query = '') => readFilters(new URLSearchParams(query));
 const friday = new Date('2026-12-11T12:00:00+01:00');
+
+test('published organizer events are searchable and never inherit demo ticket pricing', () => {
+  const graduation = publishedEvent({id:'published-event', title:'Instiserve Graduation', venue:'Lagos', date:'2026-12-06'});
+  assert.equal(graduation.preview, false);
+  assert.equal(graduation.price, null);
+  assert.deepEqual(graduation.tiers, []);
+  assert.equal(searchEvents([...events, graduation], filter('q=grad'))[0], graduation);
+  assert.deepEqual(searchEvents([graduation], filter('price=free')), []);
+  assert.deepEqual(searchEvents([graduation], filter('max=100')), []);
+  assert.equal(searchEvents([...events, graduation], filter())[0], graduation);
+});
 
 test('marketplace combines keyword, city, price and format filters', () => {
   assert.deepEqual(searchEvents(events, filter('q=canvas&city=Lagos&price=free'), friday).map(e => e.id), ['art-in-motion']);

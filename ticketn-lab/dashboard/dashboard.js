@@ -450,7 +450,10 @@ create.innerHTML = icon('plus') + ' Create Event';
 create.addEventListener('click', () => openEvent());
 document.querySelector('#cancel').addEventListener('click', () => dialog.close());
 document.querySelector('#workspace-mode').hidden = live;
-if (live) form.elements.status.querySelector('[value="published"]').textContent = 'Published';
+if (live) {
+  form.elements.status.querySelector('[value="published"]').textContent = 'Published';
+  document.querySelector('#discovery-publish-note').hidden = false;
+}
 document.querySelector('#dashboard-sign-out').addEventListener('click', async () => {
   const {error} = await client.auth.signOut({scope: 'local'});
   if (error) workspaceMessage.textContent = 'Sign-out failed. Try again.';
