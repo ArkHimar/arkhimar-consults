@@ -1,4 +1,4 @@
-import {adminClient, requireMethod, sendJson} from '../_lib/server.js';
+import {adminClient, requireMethod, sendJson} from './server.js';
 import {localDay} from '../../ticketn-src/market-catalog.mjs';
 
 const bucket = 'ticketn-event-covers';

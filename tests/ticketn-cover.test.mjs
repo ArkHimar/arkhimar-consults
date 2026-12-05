@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {publishedCover} from '../api/ticketn/event-cover.js';
+import {publishedCover} from '../api/_lib/ticketn-event-cover.js';
 
 const id = '50ad752b-dd0b-4551-b0fe-cd6d3a177fda';
 const owner = '5bfa6ddd-051b-41ac-bcd9-abe4779150e6';

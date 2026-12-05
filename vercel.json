@@ -6,6 +6,7 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "rewrites": [
+    { "source": "/api/ticketn/event-cover", "destination": "/api/v1/documents?action=ticketn-event-cover" },
     { "source": "/api/v1/integrations/instiserve/capstone-submit", "destination": "/api/v1/forms/submit?action=instiserve-capstone" },
     { "source": "/api/v1/documents/export", "destination": "/api/v1/documents?action=export" },
     { "source": "/api/v1/documents/shared", "destination": "/api/v1/documents?action=shared" },
