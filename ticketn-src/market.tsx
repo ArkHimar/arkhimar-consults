@@ -96,9 +96,23 @@ function Art({event}:{event:Event}) {
     <strong>{event.preview ? event.artwork.split('|').map((line:string)=><React.Fragment key={line}>{line}<br/></React.Fragment>) : event.name}</strong>
   </div>;
 }
+function CardCover({event}:{event:Event}) {
+  const [photo, setPhoto] = useState<'loading'|'ready'|'missing'>('loading');
+  const [revealed, setRevealed] = useState(false);
+  if (event.preview || photo === 'missing') return <Art event={event}/>;
+
+  return <div className="cover-swipe">
+    <img src={'/api/ticketn/event-cover?event='+encodeURIComponent(event.id)}
+      alt="" loading="lazy" decoding="async"
+      onLoad={() => setPhoto('ready')} onError={() => setPhoto('missing')}/>
+    <Art event={event}/>
+    {photo === 'ready' && <button type="button" className="cover-toggle" aria-pressed={revealed}
+      aria-label={'Show cover for '+event.name} onClick={() => setRevealed(value => !value)}/>}
+  </div>;
+}
 function Card({event,saved,compared,onSave,onOpen,onCompare}:{event:Event;saved:boolean;compared:boolean;onSave:()=>void;onOpen:(e:React.MouseEvent)=>void;onCompare:()=>void}) {
   return <article className="event-card">
-    <div className="cover-wrap"><Art event={event}/><button type="button" className="save" aria-label={(saved?'Remove ':'Save ')+event.name+(saved?' from saved events':'')} aria-pressed={saved} onClick={onSave}><Icon name="heart" filled={saved} size={19}/></button></div>
+    <div className="cover-wrap"><CardCover event={event}/><button type="button" className="save" aria-label={(saved?'Remove ':'Save ')+event.name+(saved?' from saved events':'')} aria-pressed={saved} onClick={onSave}><Icon name="heart" filled={saved} size={19}/></button></div>
     <div className="card-content">
       <p className="category-label">{event.preview ? <>{event.category} <span>· {event.format} · Sample</span></> : 'Published event'}</p>
       <h3><a href={eventUrl(event.id)} onClick={onOpen}>{event.name}</a></h3>
