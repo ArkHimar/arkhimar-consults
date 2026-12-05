@@ -423,8 +423,10 @@ function App() {
           {signUp && terms && <p className="field-help">By creating an account, you agree to the <a href={config.terms}>Terms of Service</a> and <a href={config.privacy}>Privacy Policy</a>.</p>}
           {view === 'check-email' && <button className="auth-button secondary" type="button" disabled={busy || cooldown > 0 || !email}
             onClick={() => void transaction(() => requestEmail(email, false))}>{cooldown ? 'Resend in ' + cooldown + 's' : 'Resend instructions'}</button>}
-          {view === 'success' && user && <a className="auth-button" href={eventsPath}>Explore Events <Icon name="arrow"/></a>}
-          {view === 'success' && user && <a className="auth-button secondary" href="/ticketn/dashboard">Organizer workspace</a>}
+          {view === 'success' && user && <>
+            <a className="auth-button" href="/ticketn/dashboard">Organizer’s Workspace <Icon name="arrow"/></a>
+            <a className="auth-button secondary" href={eventsPath}>Explore Events</a>
+          </>}
           {view === 'invitation' && <p className="field-help">Event team invitations are unavailable in this preview. Ask your event organizer about access.</p>}
         </form>
         {signIn && <p className="auth-links">New to Ticketn? {back('sign-up', 'Create an account')}</p>}
