@@ -4,10 +4,10 @@ const config=globalThis.__ARKHIMAR_CONFIG__||{};
 const target=document.querySelector('[data-auth-nav]');
 
 if(target){
+  const visitorLabel=target.textContent;
   const setVisitor=()=>{
-    target.className='auth-nav-link';
-    target.href='/pm/login/?mode=signup';
-    target.textContent='Sign Up';
+    target.classList.remove('is-loading');
+    target.textContent=visitorLabel;
     target.removeAttribute('title');
     target.removeAttribute('aria-haspopup');
     target.removeAttribute('aria-expanded');

@@ -34,7 +34,12 @@ test('ArkHimar public pages expose shared account controls while Ticketn remains
   for(const route of indexableRoutes.filter(route=>route!=='/ticketn')){
     const file=route==='/'?'dist/index.html':`dist${route}/index.html`;
     const html=await readFile(file,'utf8');
-    assert.match(html,/data-auth-nav[^>]+href="\/pm\/login\/\?mode=signup"/,`missing signup control: ${route}`);
+    if(route==='/'){
+      assert.match(html,/data-auth-nav[^>]+href="\/pm\/login\/">Sign In<\/a>/);
+      assert.match(html,/<nav class="main-nav home-nav"[^>]*>[\s\S]*?<a href="\/portfolio">Portfolio<\/a>[\s\S]*?<\/nav>/);
+    }else{
+      assert.match(html,/data-auth-nav[^>]+href="\/pm\/login\/\?mode=signup"/,`missing signup control: ${route}`);
+    }
     assert.match(html,/src="\/runtime-config\.js"/,`missing auth config: ${route}`);
     assert.match(html,/src="\/auth-nav\.js"/,`missing account behavior: ${route}`);
   }
