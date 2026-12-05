@@ -7,6 +7,11 @@ export const practiceCategories = {
 
 export const developmentWorks = [
   {
+    id: 'nexus', title: 'NEXUS', cover: 'NEXUS', href: 'https://nexus-ashy-beta.vercel.app/',
+    status: 'Live', summary: 'A marketing intelligence platform for turning data into customer connections and sales opportunities.',
+    tags: ['Marketing intelligence', 'Web application'],
+  },
+  {
     id: 'carcare', title: 'ArkHimar CarCare', cover: 'CarCare', href: '/carcare',
     status: 'Live', summary: 'A vehicle-care application for appointment requests, customer feedback and private service issue routing.',
     tags: ['Workflow automation', 'Booking'],
