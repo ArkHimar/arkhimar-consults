@@ -3,6 +3,7 @@ import {CONSULT_IMAGE,PM_IMAGE,SITE_ORIGIN,canonicalFor,indexableRoutes,pageMeta
 import {architectureResources,pmWorkflowPacks} from '../lib/resource-catalog.mjs';
 import {designReadinessQuestions} from '../lib/resource-tools.mjs';
 import {resourceAssetSections} from '../lib/resource-assets.mjs';
+import {architectGuide,architectGuideSections,projectManagementAnswers} from './architect-answers.mjs';
 
 const escapeHtml=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const jsonScript=data=>`<script type="application/ld+json">${JSON.stringify(data).replace(/</g,'\\u003c')}</script>`;
@@ -30,6 +31,14 @@ function schemasFor(route){
   if(service) schemas.push({'@context':'https://schema.org','@type':'Service','name':service[1],'description':service[2],'serviceType':service[1],'url':canonicalFor(route),'areaServed':{'@type':'Country','name':'Nigeria'},'provider':{'@id':`${SITE_ORIGIN}/#organization`}});
   const resource=[...architectureResources,...pmWorkflowPacks].find(item=>route.endsWith(`/${item.slug}`));
   if(resource)schemas.push({'@context':'https://schema.org','@type':resource.type==='tool'?'SoftwareApplication':'Article','name':resource.title,'description':resource.summary,'url':canonicalFor(route),'dateModified':resource.last_reviewed_at,'publisher':{'@id':`${SITE_ORIGIN}/#organization`},...(resource.type==='tool'?{applicationCategory:'BusinessApplication',operatingSystem:'Web'}:{})});
+  if(route===architectGuide.route){
+    const url=canonicalFor(route);
+    const author={'@type':'Organization','@id':`${SITE_ORIGIN}/#organization`,name:organization.name,url:SITE_ORIGIN};
+    schemas.push({'@context':'https://schema.org','@type':'Article','@id':url+'#article',mainEntityOfPage:url,
+      headline:architectGuide.title,description:architectGuide.summary,datePublished:architectGuide.reviewed,
+      dateModified:architectGuide.reviewed,author,publisher:author,
+      citation:[...new Set(architectGuideSections.flatMap(section=>section.questions.flatMap(question=>question.sources.map(([,url])=>url))))]});
+  }
   if(route!=='/') schemas.push(breadcrumb(route));
   return schemas;
 }
@@ -57,7 +66,35 @@ export function applySeo(html,route,options={}){
     html=html.includes('</nav>')?html.replace('</nav>',`${control}</nav>`):html.replace('</header>',`${control}</header>`);
   }
   if(!html.includes('/auth-nav.js'))html=html.replace('</body>','<script src="/runtime-config.js"></script><script type="module" src="/auth-nav.js"></script></body>');
+  const answers=projectManagementAnswers[route];
+  if(answers)html=addArchitectContent(html,answerSection({...answers,id:'architecture-questions'}));
+  if(['/','/resources','/resources/architecture','/services/planning-approval-drawings'].includes(route)){
+    html=addArchitectContent(html,`<section class="section container architect-answers" aria-labelledby="architect-guide-link"><h2 id="architect-guide-link"><a href="${architectGuide.route}">${escapeHtml(architectGuide.title)}</a></h2><p>${escapeHtml(architectGuide.summary)}</p></section>`);
+  }
   return html.replace('</head>',`${seoHead(route,options)}\n</head>`);
+}
+
+function addArchitectContent(html,content){
+  return html.replace('</head>','<link rel="stylesheet" href="/resources/architect-answers.css"></head>')
+    .replace('</main>',`${content}</main>`);
+}
+
+function answerSection({id,title,questions}){
+  return `<section class="section container architect-answers" aria-labelledby="${id}"><h2 id="${id}">${escapeHtml(title)}</h2>
+    ${questions.map(({id,question,answer,sources=[],link})=>`<article aria-labelledby="${id}"><h3 id="${id}">${escapeHtml(question)}</h3>
+      <p>${escapeHtml(answer)}</p>
+      ${sources.length?`<p class="answer-sources">Sources ${sources.map(([label,url])=>`<a href="${escapeHtml(url)}">${escapeHtml(label)}</a>`).join(' · ')}</p>`:''}
+      ${link?`<p><a href="${escapeHtml(link[1])}">${escapeHtml(link[0])}</a></p>`:''}</article>`).join('')}
+  </section>`;
+}
+
+function architectGuidePage(){
+  const contents=`<div class="section container architect-answers"><p>Updated <time datetime="${architectGuide.reviewed}">5 December 2026</time> by ArkHimar Consult</p>
+    <nav aria-label="In this guide"><ul>${architectGuideSections.map(({id,title})=>`<li><a href="#${id}">${escapeHtml(title)}</a></li>`).join('')}</ul></nav>
+  </div>`;
+  return shell(architectGuide.route,'ARCHITECTURE RESOURCE',escapeHtml(architectGuide.title),architectGuide.summary,
+    contents+architectGuideSections.map(answerSection).join(''))
+    .replace('</head>','<link rel="stylesheet" href="/resources/architect-answers.css"></head>');
 }
 
 const shell=(route,eyebrow,h1,intro,body)=>`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f5ef"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&amp;family=Syne:wght@400;500;600;700&amp;display=swap" rel="stylesheet"><link rel="stylesheet" href="/styles.css"></head><body class="inner-page"><a class="skip-link" href="#main">Skip to content</a><header class="site-header solid" data-header><a class="wordmark" href="/" aria-label="ArkHimar home">Arkhimar<span>.</span></a><button class="menu-button" type="button" aria-expanded="false" aria-controls="main-nav" data-menu>Menu</button><nav class="main-nav" id="main-nav" aria-label="Main"><a href="/about">About</a><a href="/services">Services</a><a href="/projects">Projects</a><a href="/how-it-works">How It Works</a><a href="/contact">Contact</a><a class="nav-cta" href="/start-a-project">Start a Project ↗</a></nav></header><main id="main"><section class="page-hero"><div class="container"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true"> / </span><span>${escapeHtml(h1)}</span></nav><p class="overline">${escapeHtml(eyebrow)}</p><h1>${h1}</h1><p class="intro">${escapeHtml(intro)}</p></div></section>${body}</main><footer class="site-footer"><div class="container footer-grid"><div><p class="footer-logo">Arkhimar<span>.</span></p><p>Architectural and built-environment consultancy in Lagos, Nigeria.</p></div><div><h2>Navigate</h2><ul><li><a href="/services">Architectural Services</a></li><li><a href="/projects">Architecture Projects</a></li><li><a href="/project-management">ArkHimar PM</a></li></ul></div><div><h2>Contact</h2><ul><li><a href="mailto:projects@arkhimar.com">projects@arkhimar.com</a></li><li><a href="tel:+2348058716249">+234 805 871 6249</a></li><li>Lagos, Nigeria</li></ul></div></div><div class="container footer-bottom"><p>© 2026 ArkHimar Consult. All rights reserved.</p></div></footer><script src="/app.js" defer></script></body></html>`;
@@ -89,6 +126,9 @@ export async function renderSeo(output,{indexable=false,verification=''}={}){
   const generated=['/about','/services','/projects','/how-it-works','/contact',...services.map(([slug])=>`/services/${slug}`)];
   for(const route of generated){const html=architecturePage(route);const dir=`${output}${route}`;await mkdir(dir,{recursive:true});await writeFile(`${dir}/index.html`,applySeo(html,route,{indexable,verification}));}
   for(const route of ['/resources','/resources/architecture']){const dir=`${output}${route}`;await mkdir(dir,{recursive:true});await writeFile(`${dir}/index.html`,applySeo(resourceIndex(route),route,{indexable,verification}));}
+  const guideDir=`${output}${architectGuide.route}`;
+  await mkdir(guideDir,{recursive:true});
+  await writeFile(`${guideDir}/index.html`,applySeo(architectGuidePage(),architectGuide.route,{indexable,verification}));
   for(const resource of architectureResources){const route=`/resources/architecture/${resource.slug}`,dir=`${output}${route}`;await mkdir(dir,{recursive:true});await writeFile(`${dir}/index.html`,applySeo(architectureResourcePage(resource),route,{indexable,verification}));}
   for(const route of ['/tools/design-readiness','/tools/project-brief-builder']){const dir=`${output}${route}`;await mkdir(dir,{recursive:true});await writeFile(`${dir}/index.html`,applySeo(toolPage(route),route,{indexable,verification}));}
   for(const resource of [null,...pmWorkflowPacks]){const route=resource?`/project-management/workflow-packs/${resource.slug}`:'/project-management/workflow-packs',dir=`${output}${route}`;await mkdir(dir,{recursive:true});await writeFile(`${dir}/index.html`,applySeo(workflowShell(resource),route,{indexable,verification}));}

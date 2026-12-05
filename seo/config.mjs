@@ -1,4 +1,5 @@
 import {architectureResources,pmWorkflowPacks} from '../lib/resource-catalog.mjs';
+import {architectGuide} from './architect-answers.mjs';
 
 export const SITE_ORIGIN='https://www.arkhimar.com';
 export const CONSULT_IMAGE='/assets/images/og-arkhimar-consult.jpg';
@@ -31,7 +32,8 @@ const architecturePages={
   '/carcare/book': ['Book a CarCare Session | ArkHimar CarCare','Request a vehicle-care appointment, choose the services you need and receive a tracked booking reference from ArkHimar CarCare.'],
   '/carcare/testimonials': ['What Customers Say About Us | ArkHimar CarCare','Read positive ArkHimar CarCare customer feedback selected from the Ready to post review queue.'],
   '/resources': ['Architecture and Project Management Resources | ArkHimar','Explore practical ArkHimar Consult client-preparation resources and ArkHimar PM tools and workflow packs.'],
-  '/resources/architecture': ['Architecture Client Resources | ArkHimar Consult','Use practical project brief, design readiness, site information, decision and handover resources before and during an architectural project.'],
+  '/resources/architecture': ['Architecture Resources and Lagos Project Guides | ArkHimar Consult','Find guidance on Lagos planning approvals and drawing coordination, plus practical tools for briefs, design readiness and building handover.'],
+  [architectGuide.route]: [architectGuide.title+' | ArkHimar Consult',architectGuide.summary],
   '/tools/design-readiness': ['Free Architectural Design Readiness Tool | ArkHimar','Use an eight-question interactive check to identify missing client, site, budget, decision, survey and statutory preparation before architectural design.'],
   '/tools/project-brief-builder': ['Architectural Project Brief Builder | ArkHimar Consult','Build a clear early architectural project brief in your browser, then choose whether to continue to a professional project enquiry.']
 };
@@ -40,10 +42,10 @@ const pmPages={
   '/project-management': ['ArkHimar PM | Project Management Software from Business Case to Benefits','ArkHimar PM connects Business Cases, Project Charters, WBS, schedules, budgets, risks, change control, reports and project documents in one professional project management system.'],
   '/project-management/features': ['Project Management Software Features | ArkHimar PM','Explore ArkHimar PM capabilities for business cases, charters, scope, WBS, schedules, cost, risk, change control and reporting.'],
   '/project-management/pricing': ['ArkHimar PM Pricing | Project Management Software','Compare ArkHimar PM plans for individuals, project teams, consultants, PMOs and enterprises.'],
-  '/project-management/demo': ['ArkHimar PM Demo | Professional Project Planning','Explore the ArkHimar PM project lifecycle, controls and reporting workflow in the interactive product demo.'],
+  '/project-management/demo': ['Architecture Project Management Demo | ArkHimar PM','Follow an illustrative Lagos building project through the charter, design scope, critical path, budget, change control and reporting.'],
   '/project-management/templates': ['Project Management Templates | ArkHimar PM','Use professional templates for Business Cases, Project Charters, WBS, risk registers, schedules, status reports and project closure.'],
-  '/project-management/resources': ['Project Management Resources | ArkHimar PM','Practical project management resources connecting professional guidance, examples and templates to ArkHimar PM workflows.'],
-  '/project-management/tools': ['Free Project Management Tools | ArkHimar PM','Use free project management calculators for ROI, NPV, payback, critical path and earned value analysis.'],
+  '/project-management/resources': ['Project Management Resources for Architects | ArkHimar PM','Find templates and workflow guidance for architectural briefs, consultant drawing registers, risks, construction project controls and handover.'],
+  '/project-management/tools': ['Free Project Calculators for Architecture Teams | ArkHimar PM','Compare design options with ROI and NPV, check earned value with CPI and SPI, and estimate uncertain design durations with PERT.'],
   '/project-management/solutions': ['Project Management Solutions | ArkHimar PM','Explore ArkHimar PM workflows for project managers, PMOs, consultants, construction and technology teams.'],
   '/project-management/compare': ['Compare Project Management Approaches | ArkHimar PM','Compare connected project governance in ArkHimar PM with fragmented documents, spreadsheets and task boards.'],
   '/project-management/security': ['ArkHimar PM Security | Project Data Protection','Review the current ArkHimar PM security architecture, tenant isolation, permissions and private storage controls.'],
