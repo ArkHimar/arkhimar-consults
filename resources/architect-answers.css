@@ -1,4 +1,4 @@
-.architect-answers { max-inline-size: min(90%, 74rem); margin-inline: auto; }
+.section.architect-answers { max-inline-size: min(90%, 74rem); margin-inline: auto; padding-block: clamp(1.6rem, 4vw, 3.5rem); }
 .architect-answers h2, .architect-answers h3 { line-height: 1.2; text-wrap: pretty; }
 .architect-answers h2 { max-inline-size: 26ch; }
 .architect-answers article { max-inline-size: 72ch; margin-block-start: 1.75rem; }
