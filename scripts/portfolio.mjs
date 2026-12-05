@@ -1,5 +1,5 @@
 import {readFile, writeFile} from 'node:fs/promises';
-import {designWorks, practiceCategories} from '../portfolio/catalog.mjs';
+import {designWorks, developmentWorks, practiceCategories} from '../portfolio/catalog.mjs';
 
 const escape = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;')
   .replaceAll('>', '&gt;').replaceAll('"', '&quot;');
@@ -7,6 +7,15 @@ const escape = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;')
 function designCard([slug, title, category]) {
   const image = `/assets/images/portfolio/graphics/${slug}.jpg`;
   return `<a class="work-card reveal design-artwork" href="${image}" aria-label="${escape(title)} — view full image"><img src="${image}" alt="${escape(title)} artwork" loading="lazy"><div class="work-copy"><div class="work-title-row"><h3>${escape(title)}</h3></div></div></a>`;
+}
+
+function developmentCard({id, title, cover, href, status, summary, tags}) {
+  const target = href.startsWith('https:') ? ' target="_blank" rel="noopener noreferrer"' : '';
+  return `<a class="work-card reveal" href="${escape(href)}"${target}>
+    <div class="work-cover work-cover-${escape(id)}" aria-hidden="true"><span>${escape(cover)}</span></div>
+    <div class="work-copy"><div class="work-title-row"><h3>${escape(title)}</h3><small>${escape(status)}</small></div>
+    <p>${escape(summary)}</p><div class="tags">${tags.map(tag => `<span># ${escape(tag)}</span>`).join('')}</div></div>
+  </a>`;
 }
 
 function labelCards(html, discipline, category = discipline) {
@@ -28,13 +37,14 @@ export async function preparePortfolio(output) {
     const updated = html.replace(section, (_, start, heading, cards) => {
       const isDesign = practice === 'design';
       const artwork = isDesign ? designWorks : [];
+      const software = practice === 'development' ? developmentWorks.map(developmentCard) : [];
       const existingCards = cards.match(/<(a|article) class="work-card\b[\s\S]*?<\/\1>/g) || [];
       cardsByPractice.push([
         ...artwork.map(project => labelCards(designCard(project), discipline)),
-        ...existingCards.map(card => labelCards(card, discipline))
+        ...[...existingCards, ...software].map(card => labelCards(card, discipline))
       ]);
       const localArt = artwork.map(project => labelCards(designCard(project), discipline, project[2])).join('\n');
-      const existing = labelCards(cards, discipline, isDesign ? 'Branding' : discipline);
+      const existing = labelCards(cards + software.join('\n'), discipline, isDesign ? 'Branding' : discipline);
       return `${start} data-project-practice="${practice}">${heading}${isDesign ? filter : ''}<div class="work-grid">${localArt}${existing}</div></section>`;
     });
     await writeFile(path, updated);

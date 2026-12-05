@@ -80,3 +80,33 @@ button{cursor:pointer}
   .practices{padding:48px 0 76px}.section-intro h2,.contact-copy h2{font-size:38px}.practice-card{min-height:340px}.card-copy{inset:auto 22px 23px}.card-copy h3{font-size:27px}
   .practice-hero{height:570px}.practice-hero h1{font-size:45px}.practice-hero p:last-child{font-size:15px}.practice-hero-content{padding-bottom:45px}.practice-details{padding-top:55px}.work-copy{padding:19px}.contact-form{gap:17px}.social-profiles>div{grid-template-columns:1fr}
 }
+.work-cover {
+  position: relative;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  padding: 24px;
+  background: linear-gradient(145deg, var(--cover-dark), var(--cover-light));
+  color: var(--cover-ink, #fff8ed);
+  text-align: center;
+}
+.work-cover::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 12% 7%;
+  border: 1px solid currentColor;
+  opacity: .23;
+}
+.work-cover span {
+  max-width: 100%;
+  font: 600 clamp(21px, 4.5vw, 60px)/1.05 var(--display);
+  letter-spacing: -.04em;
+  overflow-wrap: anywhere;
+}
+.work-cover-carcare { --cover-dark: #102926; --cover-light: #346760; }
+.work-cover-pm { --cover-dark: #111e35; --cover-light: #455873; }
+.work-cover-reflections { --cover-dark: #522244; --cover-light: #8d4e65; }
+.work-cover-couture { --cover-dark: #2b211b; --cover-light: #684538; --cover-ink: #f6ddba; }
