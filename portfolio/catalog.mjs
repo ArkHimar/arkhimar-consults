@@ -5,6 +5,30 @@ export const practiceCategories = {
   architecture: 'Architecture'
 };
 
+export const developmentWorks = [
+  {
+    id: 'carcare', title: 'ArkHimar CarCare', cover: 'CarCare', href: '/carcare',
+    status: 'Live', summary: 'A vehicle-care application for appointment requests, customer feedback and private service issue routing.',
+    tags: ['Workflow automation', 'Booking'],
+  },
+  {
+    id: 'pm', title: 'ArkHimar PM', cover: 'ArkHimar PM', href: '/pm',
+    status: 'Sign-in required', summary: 'A project management workspace that brings planning, schedules, budgets, risks and project documents together.',
+    tags: ['Project management', 'SaaS'],
+  },
+  {
+    id: 'reflections', title: 'Deep Reflections with Blessing Ezenwa', cover: 'Deep Reflections',
+    href: 'https://blessing-ezenwa-podcast.lovable.app/', status: 'Live',
+    summary: 'A podcast website for Scripture-led reflections on faith, purpose and everyday life.',
+    tags: ['Podcast', 'Website'],
+  },
+  {
+    id: 'couture', title: 'JMK Couture', cover: 'JMK Couture', href: 'https://jmk-couture.lovable.app/', status: 'Live',
+    summary: 'A Lagos tailoring website showcasing made-to-measure suits, occasion wear and traditional couture, with a fitting request path.',
+    tags: ['Fashion', 'Website'],
+  },
+];
+
 export const designWorks = [
   ["psf-group-counselling","Group Counselling Sessions","Event Posters"],
   ["psf-day-three-live","Pastors’ Seed Family · Day Three Live","Broadcast Graphics"],
