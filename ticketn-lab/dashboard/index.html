@@ -3,30 +3,46 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Ticketn organizer workspace demonstration.">
+  <meta name="description" content="Ticketn organizer workspace.">
   <meta name="robots" content="noindex,nofollow">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@700&display=swap">
   <link rel="stylesheet" href="/ticketn/dashboard/dashboard.css">
   <title>Organizer workspace · Ticketn</title>
 </head>
 <body>
   <a class="skip" href="#workspace">Skip to workspace</a>
-  <header class="topbar">
-    <a class="brand" href="/ticketn">ticketn<span>.</span></a>
-    <nav aria-label="Organizer workspace">
-      <a href="#overview">Overview</a><a href="#events">Events</a><a href="#tickets">Tickets</a>
-      <a href="#attendees">Attendees</a><a href="#scan">Check-in</a>
-    </nav>
-    <button id="theme" type="button" aria-pressed="false">Dark mode</button>
-  </header>
-  <main id="workspace">
-    <div class="intro">
-      <div><p class="label">Organizer workspace</p><h1>Make every event count.</h1>
-      <p class="muted">Demo workspace. Sample data and changes stay in this browser.</p></div>
-      <button class="primary" id="create" type="button">Create event</button>
+  <div class="workspace-shell">
+    <aside class="sidebar" aria-label="Organizer workspace">
+      <a class="brand" href="/ticketn">ticketn<span>.</span></a>
+      <p class="workspace-label">Organizer workspace</p>
+      <nav id="desktop-nav" aria-label="Workspace navigation"></nav>
+      <a class="sidebar-return" href="/ticketn">Back to Ticketn <span aria-hidden="true">↗</span></a>
+    </aside>
+    <div class="workspace-body">
+      <header class="topbar">
+        <a class="brand mobile-brand" href="/ticketn">ticketn<span>.</span></a>
+        <span class="desktop-label">Organizer workspace</span>
+        <div class="top-actions">
+          <span class="connection" id="connection"></span>
+          <details class="account-menu">
+            <summary aria-label="Workspace account"><span aria-hidden="true">TN</span></summary>
+            <div class="menu-popover"><p><strong id="workspace-account">Organizer workspace</strong></p><a href="/ticketn/sign-in">Ticketn account</a><button id="dashboard-sign-out" type="button" hidden>Sign out</button></div>
+          </details>
+        </div>
+      </header>
+      <main id="workspace">
+        <div class="intro">
+          <div><h1 id="page-title" tabindex="-1">Overview</h1><p class="muted" id="page-description">Here’s what’s happening across your events.</p></div>
+          <button class="primary" id="create" type="button">Create Event</button>
+        </div>
+        <p class="demo-note" id="workspace-mode" hidden>Demo workspace · Sample data and changes stay in this browser.</p>
+        <p class="workspace-message" id="workspace-message" role="status"></p>
+        <noscript><p>Enable JavaScript to use this dashboard demo.</p></noscript>
+        <div id="dashboard"></div>
+      </main>
+      <nav id="mobile-nav" aria-label="Mobile workspace navigation"></nav>
     </div>
-    <noscript><p>Enable JavaScript to use this dashboard demo.</p></noscript>
-    <div id="dashboard"></div>
-  </main>
+  </div>
   <dialog id="event-dialog" aria-labelledby="event-dialog-title">
     <form id="event-form">
       <h2 id="event-dialog-title">Create event</h2>
@@ -35,15 +51,14 @@
         <label>Date<input name="date" type="date" required></label>
         <label>City or venue<input name="venue" required maxlength="100"></label>
       </div>
-      <div class="form-columns">
-        <label>Capacity<input name="capacity" type="number" min="1" max="1000000" required></label>
-        <label>Ticket price (₦)<input name="price" type="number" min="0" max="100000000" step="1" required></label>
-      </div>
+      <label>Capacity<input name="capacity" type="number" min="1" max="1000000" required></label>
       <label>Status<select name="status"><option value="draft">Draft</option><option value="published">Published in demo</option><option value="cancelled">Cancelled</option></select></label>
+      <label>Event cover (optional)<input name="cover" type="file" accept="image/jpeg,image/png,image/webp"><span class="muted">JPEG, PNG or WebP, up to 8 MB. Cropped to a square.</span></label>
       <p class="form-error" id="event-error" role="alert"></p>
       <div class="actions"><button type="button" id="cancel">Cancel</button><button class="primary" type="submit">Save event</button></div>
     </form>
   </dialog>
+  <script src="/ticketn/sign-in/config.js"></script>
   <script type="module" src="/ticketn/dashboard/dashboard.js"></script>
 </body>
 </html>

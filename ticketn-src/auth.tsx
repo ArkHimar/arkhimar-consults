@@ -424,6 +424,7 @@ function App() {
           {view === 'check-email' && <button className="auth-button secondary" type="button" disabled={busy || cooldown > 0 || !email}
             onClick={() => void transaction(() => requestEmail(email, false))}>{cooldown ? 'Resend in ' + cooldown + 's' : 'Resend instructions'}</button>}
           {view === 'success' && user && <a className="auth-button" href={eventsPath}>Explore Events <Icon name="arrow"/></a>}
+          {view === 'success' && user && <a className="auth-button secondary" href="/ticketn/dashboard">Organizer workspace</a>}
           {view === 'invitation' && <p className="field-help">Event team invitations are unavailable in this preview. Ask your event organizer about access.</p>}
         </form>
         {signIn && <p className="auth-links">New to Ticketn? {back('sign-up', 'Create an account')}</p>}

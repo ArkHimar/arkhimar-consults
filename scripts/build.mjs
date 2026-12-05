@@ -10,7 +10,7 @@ for(const entry of ['index.html','404.html','styles.css','app.js','analytics.js'
 await cp('carcare/customer',`${output}/carcare/feedback`,{recursive:true});
 await cp('carcare/staff',`${output}/carcare/complete`,{recursive:true});
 await preparePortfolio(output);
-if(process.env.VERCEL_ENV!=='production')await cp('ticketn-lab/dashboard',`${output}/ticketn/dashboard`,{recursive:true});
+await cp('ticketn-lab/dashboard',`${output}/ticketn/dashboard`,{recursive:true, filter: source => !source.endsWith('.js')});
 
 const publicConfig={supabaseUrl:process.env.PUBLIC_SUPABASE_URL||'',supabaseAnonKey:process.env.PUBLIC_SUPABASE_ANON_KEY||'',googleAnalyticsId:process.env.PUBLIC_GOOGLE_ANALYTICS_ID||'',paymentsEnabled:Boolean(process.env.PAYSTACK_SECRET_KEY)};
 await writeFile(`${output}/runtime-config.js`,`globalThis.__ARKHIMAR_CONFIG__=${JSON.stringify(publicConfig)};\n`);
@@ -61,10 +61,15 @@ await build({
   entryPoints: ['ticketn-src/market.tsx'], outfile: `${output}/ticketn/events/market.js`,
   bundle: true, format: 'iife', target: ['es2022'], minify: true,
 });
+await build({
+  entryPoints: ['ticketn-lab/dashboard/dashboard.js'], outfile: `${output}/ticketn/dashboard/dashboard.js`,
+  bundle: true, format: 'esm', target: ['es2022'], minify: true,
+  define: { __TICKETN_LIVE_DASHBOARD__: String(useArkHimarAuth) },
+});
 const seoIndexable=process.env.SEO_INDEXABLE==='true'&&process.env.VERCEL_ENV==='production';
 await renderSeo(output,{indexable:seoIndexable,verification:seoIndexable?(process.env.GOOGLE_SITE_VERIFICATION||''):''});
 async function installSuccessToasts(directory){
-  if(directory===`${output}/portfolio/admin` || directory===`${output}/ticketn/sign-in` || directory===`${output}/ticketn/events`)return;
+  if(directory===`${output}/portfolio/admin` || directory===`${output}/ticketn/sign-in` || directory===`${output}/ticketn/events` || directory===`${output}/ticketn/dashboard`)return;
   for(const entry of await readdir(directory,{withFileTypes:true})){
     const path=`${directory}/${entry.name}`;
     if(entry.isDirectory())await installSuccessToasts(path);
