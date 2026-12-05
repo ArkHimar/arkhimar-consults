@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createClient, type User } from '@supabase/supabase-js';
-import { callbackFrom, eventsPath, intentions, interests, pathFor, publicError, screens } from './auth-flow.mjs';
+import { callbackFrom, eventsPath, intentions, pathFor, publicError, screens } from './auth-flow.mjs';
+import { TwinPreferences } from './twin-preferences';
 
 type Mode = keyof typeof screens;
 type Settings = { url?: string; key?: string; google?: boolean; privacy?: string; terms?: string; help?: string };
@@ -120,6 +121,7 @@ function App() {
   const [notice, setNotice] = useState('');
   const [email, setEmail] = useState('');
   const [user, setUser] = useState<User | null>(null);
+  const signedIn = useRef(false);
   const [factorId, setFactorId] = useState('');
   const [cooldown, setCooldown] = useState(0);
   const [recovery, setRecovery] = useState(false);
@@ -153,13 +155,18 @@ function App() {
       navigate('two-factor', true);
       return;
     }
+    signedIn.current = true;
+    if (initial === 'studio') {
+      navigate('studio', true);
+      return;
+    }
     navigate(user.user_metadata.onboarding_complete === true ? 'success' : 'onboarding', true);
   }
 
   useEffect(() => {
     const onPop = () => {
       const mode = callbackFrom(new URL(location.href)).mode as Mode;
-      navigate(publicViews.includes(mode) ? mode : 'sign-in', true);
+      navigate(publicViews.includes(mode) || (mode === 'studio' && signedIn.current) ? mode : 'sign-in', true);
     };
     const onVisibility = () => document.body.classList.toggle('auth-paused', document.hidden);
     addEventListener('popstate', onPop);
@@ -192,7 +199,7 @@ function App() {
       } else if (initial === 'reset-password') {
         navigate('error', true);
         setAlert('Open the password reset link from your email or request a fresh link.');
-      } else if (initial === 'sign-in' || initial === 'success' || initial === 'onboarding') {
+      } else if (initial === 'sign-in' || initial === 'success' || initial === 'onboarding' || initial === 'studio') {
         const {data} = await client.auth.getSession();
         if (data.session) {
           const {data: verified, error} = await client.auth.getUser();
@@ -320,17 +327,13 @@ function App() {
         if (error) throw error;
         setUser(result.user);
         navigate('preferences');
-      } else if (user && view === 'preferences') {
-        const selected = data.getAll('choice').filter(item => typeof item === 'string' && interests.includes(item));
-        await finishOnboarding(selected);
       }
     });
   }
 
-  async function finishOnboarding(selected: FormDataEntryValue[]) {
+  async function finishOnboarding() {
     if (!client || !user) return;
     const {data, error} = await client.auth.updateUser({data: {
-      ticketn_interests: selected,
       onboarding_complete: true,
     }});
     if (error) throw error;
@@ -391,7 +394,9 @@ function App() {
           <h1 id="auth-heading" tabIndex={-1}>{heading}</h1>
           <p>{description}</p>
         </div>
-        <form className="auth-form" key={view} onSubmit={submit} aria-busy={busy}>
+        {(view === 'preferences' || view === 'studio') && client && user
+          ? <TwinPreferences key={view} client={client} onboarding={view === 'preferences'} finish={finishOnboarding}/>
+          : <form className="auth-form" key={view} onSubmit={submit} aria-busy={busy}>
           {signUp && <Field name="full-name" label="Full name" autoComplete="name" placeholder="Your full name"/>}
           {(credentials || view === 'forgot-password' || view === 'verify-email') && emailField}
           {(credentials || view === 'reset-password') && <Field name="password" label={view === 'reset-password' ? 'New password' : 'Password'}
@@ -405,7 +410,6 @@ function App() {
           </div>}
           {view === 'two-factor' && <Field name="code" label="Authenticator code" autoComplete="one-time-code" placeholder="6-digit code"/>}
           {view === 'onboarding' && <Choices label="What brings you to Ticketn?" options={intentions} values={user?.user_metadata.ticketn_intentions}/>}
-          {view === 'preferences' && <Choices label="Event interests" options={interests}/>}
           {view === 'organizer' && <>
             <Field name="organization" label="Organizer or organization name" autoComplete="organization"/>
             <Field name="country" label="Country" autoComplete="country-name"/>
@@ -424,17 +428,18 @@ function App() {
           {view === 'check-email' && <button className="auth-button secondary" type="button" disabled={busy || cooldown > 0 || !email}
             onClick={() => void transaction(() => requestEmail(email, false))}>{cooldown ? 'Resend in ' + cooldown + 's' : 'Resend instructions'}</button>}
           {view === 'success' && user && <a className="auth-button" href={eventsPath}>Explore Events <Icon name="arrow"/></a>}
+          {view === 'success' && user && <a className="auth-button secondary" href={pathFor('studio')}>Digital Twin Studio</a>}
           {view === 'success' && user && <a className="auth-button secondary" href="/ticketn/dashboard">Organizer workspace</a>}
           {view === 'invitation' && <p className="field-help">Event team invitations are unavailable in this preview. Ask your event organizer about access.</p>}
-        </form>
+        </form>}
         {signIn && <p className="auth-links">New to Ticketn? {back('sign-up', 'Create an account')}</p>}
         {signUp && <p className="auth-links">Already have an account? {back('sign-in', 'Sign in')}</p>}
         {(['verify-email', 'forgot-password', 'reset-password', 'check-email', 'error', 'invitation'] as Mode[]).includes(view) && <p className="auth-links">{back('sign-in', 'Back to Sign In')}{view === 'check-email' || view === 'error' ? <> · {back('forgot-password', view === 'check-email' ? 'Change email address' : 'Request reset link')}</> : null}</p>}
-        {view === 'preferences' && <p className="auth-links"><button type="button" disabled={busy} onClick={() => void transaction(() => finishOnboarding([]))}>Skip for now</button></p>}
         {view === 'organizer' && <p className="auth-links"><button type="button" disabled={busy} onClick={() => navigate('preferences')}>Set up later</button></p>}
         {view === 'two-factor' && <p className="auth-links"><button type="button" disabled={busy} onClick={() => void transaction(async () => {
           const {error} = await client!.auth.signOut({scope: 'local'});
           if (error) throw error;
+          signedIn.current = false;
           setUser(null);
           setFactorId('');
           navigate('sign-in', true);
@@ -442,6 +447,7 @@ function App() {
         {view === 'success' && <p className="auth-links"><button type="button" disabled={busy} onClick={() => void transaction(async () => {
           const {error} = await client!.auth.signOut({scope: 'local'});
           if (error) throw error;
+          signedIn.current = false;
           setUser(null);
           navigate('sign-in', true);
         })}>Sign out</button></p>}

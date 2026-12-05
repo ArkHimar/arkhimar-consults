@@ -27,3 +27,13 @@ Rollback: turn off the `foundation` flag in `ticketn_twin.features` to close the
 4. Phases 10–16: gate proposal execution, reminders, voice, accessibility, privacy reviews and evaluation evidence independently.
 
 Open decisions: initial public listing schema, who may publish, shared organizer and staff membership, target jurisdictions, preference retention, and provider budget. The brief calls for review at each phase boundary.
+
+## Phase 2 · Onboarding and preferences
+
+Ticketn’s existing authenticated sign-in flow hosts a skippable three-step setup and a Digital Twin Studio at `/ticketn/sign-in?view=studio`. The Studio edits interests, topics, location, travel, event format, NGN budget, availability, preferred languages and recommendation choices. Optional browser location is rounded to one decimal place in the browser and again in PostgreSQL before storage. The Studio supports pause, resume, reset and permanent Twin deletion. Reset clears Phase 2 preferences and withdraws the Phase 2 consent choices.
+
+Migration `202612050030_ticketn_twin_preferences.sql` uses the Phase 1 profile, consent and audit tables. Its owner-only RPCs require a confirmed account and current MFA assurance where applicable. Revisions guard stale edits and the preference APIs require both the foundation and preferences flags. The preferences flag defaults to off. An approved release must activate it after applying the migration and verifying the rollout. Turning this flag off closes the preference RPCs without deleting user choices.
+
+Recommendation ranking and long-term memory processing remain disabled. Behavioural consent is held at false in the database because there is no approved age policy. The memory checkbox records a separate choice for future approved use. Skipping setup writes no Twin profile or consent. Event Discovery remains available to everyone.
+
+Run `supabase/tests/ticketn_twin_preferences.sql` after both Twin migrations to verify the owner boundary, revision checking, rounding, unconfirmed-account denial, consent, controls and the preferences flag inside a rollback transaction.
