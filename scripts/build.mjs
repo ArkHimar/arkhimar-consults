@@ -9,7 +9,8 @@ await mkdir(output,{recursive:true});
 for(const entry of ['index.html','404.html','styles.css','app.js','analytics.js','success-toast.js','robots.txt','sitemap.xml','llms.txt','site.webmanifest','favicon.svg','favicon-32.png','apple-touch-icon.png','assets','lib','resources','start-a-project','carcare','portfolio','project-management','pm','share','ticketn'])await cp(entry,`${output}/${entry}`,{recursive:true});
 await cp('carcare/customer',`${output}/carcare/feedback`,{recursive:true});
 await cp('carcare/staff',`${output}/carcare/complete`,{recursive:true});
-await preparePortfolio(output);
+const seoIndexable=process.env.SEO_INDEXABLE==='true'&&process.env.VERCEL_ENV==='production';
+await preparePortfolio(output,{indexable:seoIndexable});
 await cp('ticketn-lab/dashboard',`${output}/ticketn/dashboard`,{recursive:true, filter: source => !source.endsWith('.js')});
 
 const publicConfig={supabaseUrl:process.env.PUBLIC_SUPABASE_URL||'',supabaseAnonKey:process.env.PUBLIC_SUPABASE_ANON_KEY||'',googleAnalyticsId:process.env.PUBLIC_GOOGLE_ANALYTICS_ID||'',paymentsEnabled:Boolean(process.env.PAYSTACK_SECRET_KEY)};
@@ -66,7 +67,6 @@ await build({
   bundle: true, format: 'esm', target: ['es2022'], minify: true,
   define: { __TICKETN_LIVE_DASHBOARD__: String(useArkHimarAuth) },
 });
-const seoIndexable=process.env.SEO_INDEXABLE==='true'&&process.env.VERCEL_ENV==='production';
 await renderSeo(output,{indexable:seoIndexable,verification:seoIndexable?(process.env.GOOGLE_SITE_VERIFICATION||''):''});
 async function installSuccessToasts(directory){
   if(directory===`${output}/portfolio/admin` || directory===`${output}/ticketn/sign-in` || directory===`${output}/ticketn/events` || directory===`${output}/ticketn/dashboard`)return;

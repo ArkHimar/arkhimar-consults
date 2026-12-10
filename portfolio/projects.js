@@ -1,12 +1,19 @@
 import {createClient} from '@supabase/supabase-js';
 import {practiceCategories} from './catalog.mjs';
+import {createProjectDeck} from './project-deck.js';
+import {renderPublishedProject} from './published-project.js';
 
 const section = document.querySelector('[data-project-practice]');
 const practice = section?.dataset.projectPractice;
 const grid = section?.querySelector('.work-grid');
 const filters = section?.querySelector('.work-filters');
 const announcement = section?.querySelector('.work-filter-status');
-const config=globalThis.__ARKHIMAR_CONFIG__||{};
+const config = globalThis.__ARKHIMAR_CONFIG__ || {};
+const client = config.supabaseUrl && config.supabaseAnonKey
+  ? createClient(config.supabaseUrl, config.supabaseAnonKey, {auth: {persistSession: false}})
+  : null;
+const casePage = document.querySelector('[data-published-project]');
+if (casePage) await renderPublishedProject(casePage, client);
 let activeCategory = '';
 
 function updateFilters() {
@@ -41,22 +48,35 @@ function updateFilters() {
   announcement.textContent = `${visible} ${visible === 1 ? 'project' : 'projects'}`;
 }
 
-updateFilters();
+const decks = Array.from(section?.querySelectorAll('[data-project-deck]') || [], root => ({
+  category: root.dataset.projectDeck,
+  setCards: createProjectDeck(root),
+}));
 
-if(practice&&grid&&config.supabaseUrl&&config.supabaseAnonKey){
-  const client=createClient(config.supabaseUrl,config.supabaseAnonKey,{auth:{persistSession:false}});
-  let query = client.from('portfolio_projects').select('id,title,summary,image_url,external_url,status,tags,practice')
+function updateDecks() {
+  if (!decks.length) return;
+  const cards = Array.from(grid.children);
+  for (const {category, setCards} of decks) {
+    setCards(cards.filter(card => card.dataset.category === category));
+  }
+}
+
+updateFilters();
+updateDecks();
+if (decks.length) {
+  section.querySelector('#deck-help').hidden = false;
+  section.querySelector('.portfolio-project-list').open = false;
+}
+
+if (practice && grid && client) {
+  let query = client.from('portfolio_projects').select('id,title,summary,image_url,status,tags,practice')
     .eq('published', true).order('sort_order').order('created_at', {ascending: false});
   if (practice !== 'all') query = query.eq('practice', practice);
   const {data}=await query;
   for(const project of data||[]){
-    let link;
-    try {
-      const url = new URL(project.external_url);
-      if (url.protocol === 'https:' || url.protocol === 'http:') link = url;
-    } catch {}
-    const wrapper=document.createElement(link?'a':'article');wrapper.className='work-card reveal is-visible';
-    if(link){wrapper.href=link.href;if(link.origin!==location.origin){wrapper.target='_blank';wrapper.rel='noopener noreferrer'}}
+    const wrapper = document.createElement('a');
+    wrapper.className = 'work-card reveal is-visible';
+    wrapper.href = `/portfolio/project?id=${encodeURIComponent(project.id)}`;
     const image=document.createElement('img');image.src=project.image_url;image.alt=project.title;image.loading='lazy';
     const copy=document.createElement('div');copy.className='work-copy';
     const discipline = practiceCategories[project.practice] || project.practice;
@@ -73,4 +93,5 @@ if(practice&&grid&&config.supabaseUrl&&config.supabaseAnonKey){
     row.append(title,status);copy.append(label,row,summary,tags);wrapper.append(image,copy);grid.append(wrapper);
   }
   updateFilters();
+  updateDecks();
 }

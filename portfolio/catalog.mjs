@@ -1,7 +1,7 @@
 export const practiceCategories = {
   design: 'Graphics Design',
   development: 'Software Development',
-  automation: 'Software Development',
+  automation: 'AI Automation',
   architecture: 'Architecture'
 };
 
