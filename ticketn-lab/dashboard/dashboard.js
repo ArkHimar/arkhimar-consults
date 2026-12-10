@@ -1,4 +1,4 @@
-import {live, client, value, loadLiveData, cropCover, saveLiveEvent, importLiveCodes, verifyLiveTicket} from './backend.js';
+import {live, client, gallerySupported, value, loadLiveData, prepareEventPhoto, saveLiveEvent, importLiveCodes, verifyLiveTicket} from './backend.js';
 
 const storageKey = 'ticketn-organizer-demo-v1';
 const formatNumber = new Intl.NumberFormat('en-NG');
@@ -165,7 +165,7 @@ function eventRows(events, layout = 'list') {
       : `<div class="event-art ${tone}" aria-hidden="true">${art}</div>`;
     return `<article class="event-row">
       ${layout === 'grid' ? preview : `<span class="event-icon" aria-hidden="true">${escape(initials)}</span>`}
-      <div class="event-info"><h3>${escape(event.title)}</h3><p class="muted">${date(event.date)} · ${escape(event.venue)}</p></div>
+      <div class="event-info"><h3>${escape(event.title)}</h3><p class="muted">${date(event.date)} · ${escape(event.venue)}${event.photoCount > 1 ? ' · ' + event.photoCount + ' photos' : ''}</p></div>
       <div class="event-progress"><span>${count} / ${tickets.length} checked in</span>
         <progress max="${Math.max(1, tickets.length)}" value="${count}" aria-label="Check-in progress"></progress></div>
       <span class="status ${event.status === 'published' ? 'success' : ''}">${status}</span>
@@ -320,6 +320,9 @@ function openEvent(id) {
   const event = state.events.find(item => item.id === id);
   editingId = event?.id;
   form.reset();
+  form.elements.photos.multiple = gallerySupported;
+  if (!gallerySupported) document.querySelector('#event-photos-hint').textContent = 'Choose a cover photo up to 8 MB.';
+  document.querySelector('#remove-event-photos').hidden = !(event?.photoCount || event?.cover);
   if (event) for (const name of ['title', 'date', 'venue', 'capacity', 'status']) {
     form.elements.namedItem(name).value = event[name];
   }
@@ -474,23 +477,31 @@ form.addEventListener('submit', async event => {
   const submit = form.querySelector('[type="submit"]');
   submit.disabled = true;
   try {
-    const file = fields.get('cover');
-    const cover = file?.size ? await cropCover(file) : null;
+    const selected = fields.getAll('photos').filter(file => file.size);
+    if (selected.length > 5) throw new Error('Choose up to five event photos.');
+    const photos = selected.length ? [] : fields.has('removePhotos') ? [] : null;
+    for (const file of selected) photos.push(await prepareEventPhoto(file));
+    const previous = state.events.find(existing => existing.id === item.id);
     if (live) {
-      const coverSaved = await saveLiveEvent(item, Boolean(editingId), cover, owner);
-      workspaceMessage.textContent = coverSaved ? 'Event saved.' : 'Event saved. The cover upload failed. Open Edit event and try again.';
+      const photosSaved = await saveLiveEvent(item, previous, photos, owner);
+      workspaceMessage.textContent = photosSaved ? 'Event saved.' : 'Event saved. Photos could not be updated. Open Edit event and try again.';
       try { await refreshLiveData(); }
       catch { workspaceMessage.textContent += ' Reload to refresh the event list.'; }
     } else {
-      const previous = state.events.find(existing => existing.id === item.id);
-      if (cover) {
-        item.cover = await new Promise((resolve, reject) => {
+      if (photos?.length) {
+        item.photos = await Promise.all(photos.map(photo => new Promise((resolve, reject) => {
           const reader = new FileReader();
           reader.onload = () => resolve(reader.result);
           reader.onerror = reject;
-          reader.readAsDataURL(cover);
-        });
-      } else if (previous?.cover) item.cover = previous.cover;
+          reader.readAsDataURL(photo);
+        })));
+        item.cover = item.photos[0];
+        item.photoCount = item.photos.length;
+      } else if (!photos) {
+        item.cover = previous?.cover;
+        item.photos = previous?.photos;
+        item.photoCount = previous?.photoCount;
+      }
       const events = editingId ? state.events.map(existing => existing.id === editingId ? item : existing) : [...state.events, item];
       if (!save({...state, events})) throw new Error('This browser could not save the event.');
     }

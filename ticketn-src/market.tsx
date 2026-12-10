@@ -1,6 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {QRCodeSVG} from 'qrcode.react';
+import {EventPhotoDeck} from './event-photo-deck';
 import {categories, eventUrl, events as samples, filterLabel, localDay, locations, marketPath, organizers, publishedEvent, readFilters, searchEvents} from './market-catalog.mjs';
 
 type Event = typeof samples[number] | ReturnType<typeof publishedEvent>;
@@ -97,18 +98,10 @@ function Art({event}:{event:Event}) {
   </div>;
 }
 function CardCover({event}:{event:Event}) {
-  const [photo, setPhoto] = useState<'loading'|'ready'|'missing'>('loading');
-  const [revealed, setRevealed] = useState(false);
-  if (event.preview || photo === 'missing') return <Art event={event}/>;
-
-  return <div className="cover-swipe">
-    <img src={'/api/ticketn/event-cover?event='+encodeURIComponent(event.id)}
-      alt="" loading="lazy" decoding="async"
-      onLoad={() => setPhoto('ready')} onError={() => setPhoto('missing')}/>
-    <Art event={event}/>
-    {photo === 'ready' && <button type="button" className="cover-toggle" aria-pressed={revealed}
-      aria-label={'Show cover for '+event.name} onClick={() => setRevealed(value => !value)}/>}
-  </div>;
+  const fallback = <Art event={event}/>;
+  if (event.preview) return fallback;
+  return <EventPhotoDeck key={event.id} name={event.name}
+    source={'/api/ticketn/event-cover?event='+encodeURIComponent(event.id)} fallback={fallback}/>;
 }
 function Card({event,saved,compared,onSave,onOpen,onCompare}:{event:Event;saved:boolean;compared:boolean;onSave:()=>void;onOpen:(e:React.MouseEvent)=>void;onCompare:()=>void}) {
   return <article className="event-card">
@@ -331,7 +324,7 @@ function App() {
       {modal==='compare' && <><h2 id="dialog-title">Compare events</h2><div className="table-scroll"><table><thead><tr><th scope="col">Event</th>{events.filter(event=>compared.includes(event.id)).map(event=><th scope="col" key={event.id}>{event.name}</th>)}</tr></thead><tbody>{(['Date','Location','Format','From'] as const).map(row=><tr key={row}><th scope="row">{row}</th>{events.filter(event=>compared.includes(event.id)).map(event=><td key={event.id}>{{Date:dateText(event),Location:venueText(event),Format:event.format || 'Not listed',From:money(event.price)}[row]}</td>)}</tr>)}</tbody></table></div></>}
       {modal==='event' && !selected && <><h2 id="dialog-title">{feedStatus==='loading'?'Loading event…':'Event unavailable'}</h2><p>{feedStatus==='unavailable'?'Published events could not be loaded. Ticketn will retry automatically.':'Only currently published events are shown.'}</p></>}
       {modal==='event' && selected && <>
-        <Art event={selected}/><p className="category-label detail-label">{selected.preview ? selected.category+' · Sample event' : 'Published event'}</p>
+        <CardCover event={selected}/><p className="category-label detail-label">{selected.preview ? selected.category+' · Sample event' : 'Published event'}</p>
         <h2 id="dialog-title">{selected.name}</h2>
         <p className="date"><time dateTime={selected.start}>{dateText(selected)}{selected.preview && ' WAT'}</time></p>
         <p>{venueText(selected)}{selected.preview && ' · '+selected.format}</p>
