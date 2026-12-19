@@ -32,3 +32,15 @@ test('resource analytics rejects sensitive project fields',async()=>{
 test('shared built-environment pack resolves through the PM workflow namespace',async()=>{
   const html=await readFile('dist/resources/index.html','utf8');assert.match(html,/href="\/project-management\/workflow-packs\/built-environment-project-pack"/);assert.doesNotMatch(html,/href="\/resources\/architecture\/built-environment-project-pack"/);
 });
+
+test('resources index links to the released Architecture Lab design tools',async()=>{
+  const html=await readFile('dist/resources/index.html','utf8');
+  assert.match(html,/data-architecture-feature-link/);
+  assert.match(html,/href="\/architecture#\/visualisation"/);
+  assert.match(html,/Box Modeling Studio/);
+  assert.match(html,/Simple Room Modeler/);
+  assert.match(html,/Quick Massing/);
+  assert.match(html,/tested open-format exports/);
+  const architecture=await readFile('dist/architecture/index.html','utf8');
+  assert.match(architecture,/src="\/architecture\/app\.js"/);
+});
