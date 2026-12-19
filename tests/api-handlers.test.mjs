@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
 import formHandler from '../api/v1/forms/submit.js';
 import messageHandler from '../api/v1/messages/send.js';
 import invitationHandler from '../api/v1/workspace/invitations.js';
@@ -72,4 +73,23 @@ test('ArkHimar Intelligence validates authentication, action and voice consent b
   let result=response();await aiHandler({method:'POST',query:{action:'chat'},headers:{},body:{workspaceId:'00000000-0000-4000-8000-000000000001',projectId:'00000000-0000-4000-8000-000000000002',message:'Summarize this project'}},result);assert.equal(result.statusCode,401);
   result=response();await aiHandler({method:'POST',query:{action:'preview'},headers:{},body:{}},result);assert.equal(result.statusCode,400);
   result=response();await aiHandler({method:'POST',query:{action:'voice'},headers:{},body:{workspaceId:'00000000-0000-4000-8000-000000000001',projectId:'00000000-0000-4000-8000-000000000002',voiceId:'site-coordinator',consentToAudio:false,recordingDisclosureAccepted:false}},result);assert.equal(result.statusCode,400);
+});
+
+test('Architecture rewrite uses the consolidated function and preserves disabled and unknown-route contracts',async()=>{
+  const config=JSON.parse(await readFile('vercel.json','utf8'));
+  assert.ok(config.rewrites.some(item=>item.source==='/api/v1/architecture/ai'&&item.destination==='/api/v1/ai?action=architecture'));
+  const previous=process.env.ARCHITECTURE_CLOUD_ENABLED;
+  delete process.env.ARCHITECTURE_CLOUD_ENABLED;
+  try{
+    const result=response();
+    await aiHandler({method:'POST',query:{action:'architecture'},headers:{},body:{action:'image'}},result);
+    assert.equal(result.statusCode,503);
+    assert.equal(result.body.error,'architecture_cloud_disabled');
+  }finally{
+    if(previous===undefined)delete process.env.ARCHITECTURE_CLOUD_ENABLED;else process.env.ARCHITECTURE_CLOUD_ENABLED=previous;
+  }
+  const missing=response();
+  await aiHandler({method:'GET',query:{action:'not-a-route'},headers:{}},missing);
+  assert.equal(missing.statusCode,404);
+  assert.equal(missing.body.error,'route_not_found');
 });

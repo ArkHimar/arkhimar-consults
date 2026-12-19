@@ -7,17 +7,23 @@ const output='dist';
 await rm(output,{recursive:true,force:true});
 await mkdir(output,{recursive:true});
 for(const entry of ['index.html','404.html','styles.css','app.js','analytics.js','success-toast.js','robots.txt','sitemap.xml','llms.txt','site.webmanifest','favicon.svg','favicon-32.png','apple-touch-icon.png','assets','lib','resources','start-a-project','carcare','portfolio','project-management','pm','share','ticketn'])await cp(entry,`${output}/${entry}`,{recursive:true});
+// Ship only the Architecture runtime, not its TypeScript sources or compiler configuration.
+await cp('architecture',`${output}/architecture`,{recursive:true,filter:source=>!/\.(?:[cm]?ts|tsx)$/.test(source)&&!source.endsWith('tsconfig.json')});
+await mkdir(`${output}/architecture/assets/fonts`,{recursive:true});
+for(const name of ['DejaVuSans.ttf','DejaVuSans-Bold.ttf','DejaVuSerif.ttf'])await cp(`node_modules/dejavu-fonts-ttf/ttf/${name}`,`${output}/architecture/assets/fonts/${name}`);
+await cp('node_modules/dejavu-fonts-ttf/LICENSE',`${output}/architecture/assets/fonts/LICENSE-DejaVu.txt`);
 await cp('carcare/customer',`${output}/carcare/feedback`,{recursive:true});
 await cp('carcare/staff',`${output}/carcare/complete`,{recursive:true});
 const seoIndexable=process.env.SEO_INDEXABLE==='true'&&process.env.VERCEL_ENV==='production';
 await preparePortfolio(output,{indexable:seoIndexable});
 await cp('ticketn-lab/dashboard',`${output}/ticketn/dashboard`,{recursive:true, filter: source => !source.endsWith('.js')});
 
-const publicConfig={supabaseUrl:process.env.PUBLIC_SUPABASE_URL||'',supabaseAnonKey:process.env.PUBLIC_SUPABASE_ANON_KEY||'',googleAnalyticsId:process.env.PUBLIC_GOOGLE_ANALYTICS_ID||'',paymentsEnabled:Boolean(process.env.PAYSTACK_SECRET_KEY)};
+const publicConfig={supabaseUrl:process.env.PUBLIC_SUPABASE_URL||'',supabaseAnonKey:process.env.PUBLIC_SUPABASE_ANON_KEY||'',architectureCloudEnabled:process.env.ARCHITECTURE_CLOUD_ENABLED==='true',googleAnalyticsId:process.env.PUBLIC_GOOGLE_ANALYTICS_ID||'',paymentsEnabled:Boolean(process.env.PAYSTACK_SECRET_KEY)};
 await writeFile(`${output}/runtime-config.js`,`globalThis.__ARKHIMAR_CONFIG__=${JSON.stringify(publicConfig)};\n`);
 await build({entryPoints:['auth-nav.js'],outfile:`${output}/auth-nav.js`,bundle:true,format:'esm',target:['es2022'],minify:true,sourcemap:false,legalComments:'none'});
 await build({entryPoints:['pm/pm.js','pm/auth.js'],outdir:`${output}/pm`,entryNames:'[name]',bundle:true,format:'esm',target:['es2022'],minify:true,sourcemap:false,legalComments:'none'});
 await build({entryPoints:['carcare/admin/admin.js'],outfile:`${output}/carcare/admin/admin.js`,bundle:true,format:'esm',target:['es2022'],minify:true,sourcemap:false,legalComments:'none'});
+await build({entryPoints:['architecture/app.ts'],outfile:`${output}/architecture/app.js`,bundle:true,format:'esm',target:['es2022'],minify:true,sourcemap:false,legalComments:'none'});
 await build({entryPoints:['portfolio/projects.js'],outfile:`${output}/portfolio/projects.js`,bundle:true,format:'esm',target:['es2022'],minify:true,sourcemap:false,legalComments:'none'});
 await build({entryPoints:['portfolio/admin.js'],outfile:`${output}/portfolio/admin.js`,bundle:true,format:'esm',target:['es2022'],minify:true,sourcemap:false,legalComments:'none'});
 await build({
@@ -75,9 +81,13 @@ async function installSuccessToasts(directory){
     if(entry.isDirectory())await installSuccessToasts(path);
     else if(entry.name.endsWith('.html')){
       const html=await readFile(path,'utf8');
-      let next=html;if(next.includes('/portfolio/'))next=next.replaceAll('emavericks22@gmail.com','projects@arkhimar.com');if(next.includes('/portfolio/')&&!next.includes('/runtime-config.js'))next=next.replace('</body>','<script src="/runtime-config.js"></script></body>');if(!next.includes('/analytics.js'))next=next.replace('</body>','<script src="/analytics.js"></script></body>');if(!next.includes('/portfolio/')&&!next.includes('/success-toast.js'))next=next.replace('</body>','<script src="/success-toast.js"></script></body>');if(next!==html)await writeFile(path,next);
+      const architectureApp=path.startsWith(`${output}/architecture`);
+      let next=html;if(next.includes('/portfolio/'))next=next.replaceAll('emavericks22@gmail.com','projects@arkhimar.com');if(next.includes('/portfolio/')&&!next.includes('/runtime-config.js'))next=next.replace('</body>','<script src="/runtime-config.js"></script></body>');if(!next.includes('/analytics.js'))next=next.replace('</body>','<script src="/analytics.js"></script></body>');if(!architectureApp&&!next.includes('/portfolio/')&&!next.includes('/success-toast.js'))next=next.replace('</body>','<script src="/success-toast.js"></script></body>');if(next!==html)await writeFile(path,next);
     }
   }
 }
 await installSuccessToasts(output);
-console.log(`Static build created in ${output}/ (${publicConfig.supabaseUrl?'cloud backend configured':'authentication configuration required'}; ${seoIndexable?'production indexing enabled':'preview indexing disabled'}).`);
+// Preserve the currently published Portfolio output while the Architecture release is added.
+await rm(`${output}/portfolio/architecture/design-development-drawings`,{recursive:true,force:true});
+await cp('portfolio-live',`${output}/portfolio`,{recursive:true,force:true});
+console.log(`Static build created in ${output}/ (Architecture cloud ${publicConfig.architectureCloudEnabled?'enabled':'disabled; browser-local mode'}; shared auth ${publicConfig.supabaseUrl?'configured':'not configured'}; ${seoIndexable?'production indexing enabled':'preview indexing disabled'}).`);

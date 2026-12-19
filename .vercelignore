@@ -1,0 +1,14 @@
+.git
+.vercel
+node_modules
+dist
+.DS_Store
+*.log
+.env
+.env.*
+!.env.example
+.deploy-files.json
+.deploy-missing.json
+tests/artifacts
+tmp
+supabase/.temp

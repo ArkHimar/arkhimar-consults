@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#1b1c19">
+  <meta name="description" content="ArkHimar Architecture & Spatial Lab — a connected architectural concept, planning, visualisation and project delivery workspace.">
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Syne:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/architecture/architecture.css">
+  <title>Architecture & Spatial Lab — ArkHimar</title>
+</head>
+<body>
+  <a class="skip-link" href="#workspace">Skip to workspace</a>
+  <div class="app-shell" id="app-shell">
+    <aside class="rail" id="rail" aria-label="Architecture workspace navigation">
+      <div class="rail-brand">
+        <a class="brand" href="/architecture" aria-label="ArkHimar Architecture home">Arkhimar<span>.</span></a>
+        <p>ARCHITECTURE &amp;<br>SPATIAL LAB</p>
+      </div>
+      <div class="rail-project-label">CURRENT PROJECT</div>
+      <button class="rail-project" type="button" data-open-project-switcher>
+        <span class="project-monogram" data-project-monogram>AH</span>
+        <span><strong data-rail-project>Loading workspace</strong><small data-rail-reference>Architecture Lab</small></span>
+        <span aria-hidden="true">⌄</span>
+      </button>
+      <div class="rail-section-label">WORKSPACE</div>
+      <nav class="primary-nav" id="primary-nav" aria-label="Product modules"></nav>
+      <div class="rail-bottom">
+        <div class="rail-mode"><i></i><span data-rail-mode>Local workspace</span></div>
+        <a href="/" class="consult-link">ArkHimar Consult <span>↗</span></a>
+        <button type="button" class="collapse-button" data-collapse aria-label="Collapse navigation" aria-expanded="true"><span>←</span><small>Collapse</small></button>
+      </div>
+    </aside>
+    <div class="rail-scrim" data-close-rail hidden></div>
+    <div class="app-body">
+      <header class="topbar">
+        <button class="mobile-menu icon-button" type="button" data-mobile-menu aria-label="Open navigation" aria-controls="rail" aria-expanded="false">☰</button>
+        <a class="mobile-brand" href="/architecture">Arkhimar<span>.</span></a>
+        <div class="topbar-context">
+          <span>ARCHITECTURE &amp; SPATIAL LAB</span>
+          <strong data-breadcrumb>Overview</strong>
+        </div>
+        <button class="project-search" type="button" data-command aria-label="Search projects and modules">
+          <span data-icon="search"></span><span class="search-copy">Search projects or jump to a tool…</span><kbd>⌘ K</kbd>
+        </button>
+        <div class="topbar-actions">
+          <div class="popover-wrap">
+            <button class="icon-button notification-button" type="button" data-notifications aria-label="Notifications" aria-expanded="false"><span data-icon="bell"></span><i data-notification-dot hidden></i></button>
+            <section class="popover notification-popover" data-notification-panel hidden aria-label="Notifications">
+              <header><div><span class="eyebrow">PROJECT PULSE</span><h2>Notifications</h2></div><button type="button" data-mark-read>Mark all read</button></header>
+              <div data-notification-list></div>
+            </section>
+          </div>
+          <div class="popover-wrap">
+            <button class="avatar" type="button" data-profile aria-label="Open user profile" aria-expanded="false"><span data-avatar>GD</span></button>
+            <section class="popover profile-popover" data-profile-panel hidden aria-label="User profile">
+              <span class="eyebrow">YOUR WORKSPACE</span><strong data-profile-name>Guest Designer</strong><p data-profile-email>Local browser profile</p>
+              <button type="button" data-go-settings>Workspace settings <span>→</span></button>
+              <button type="button" data-export-workspace>Export workspace data <span>↓</span></button>
+              <button type="button" data-profile-action>Cloud availability <span>—</span></button>
+            </section>
+          </div>
+          <button class="create-button" type="button" data-create-project><span>＋</span> Create project</button>
+        </div>
+      </header>
+      <div class="mode-banner" data-mode-banner role="status">
+        <span class="mode-dot"></span><strong data-mode-title>Local design workspace</strong>
+        <span data-mode-copy>Illustrative demo data is clearly labelled. Projects and file metadata are saved in this browser.</span>
+        <button type="button" data-mode-action>Workspace details</button>
+      </div>
+      <main id="workspace" class="workspace" tabindex="-1" data-workspace>
+        <section class="loading-state"><span class="loading-mark"></span><p>Preparing your architectural workspace…</p></section>
+      </main>
+      <footer class="app-footer"><span>ArkHimar · Architecture &amp; Spatial Lab</span><span>Conceptual design tools — verify all technical, statutory and construction information.</span></footer>
+    </div>
+  </div>
+
+  <dialog class="app-dialog project-dialog" data-project-dialog aria-labelledby="project-dialog-title">
+    <form data-project-form>
+      <header class="dialog-header"><div><span class="eyebrow">NEW PROJECT / PROJECT IDENTITY</span><h2 id="project-dialog-title">Create an architectural project</h2><p>Start with the essentials. You can develop the brief and connect every design module next.</p></div><button type="button" class="dialog-close" data-close-dialog aria-label="Close">×</button></header>
+      <div class="dialog-body form-grid">
+        <input type="hidden" name="id">
+        <label class="field wide">Project name *<input name="name" required maxlength="140" autocomplete="off" placeholder="e.g. Lekki Courtyard Residence"></label>
+        <label class="field">Project reference *<input name="reference" required maxlength="24" autocomplete="off" placeholder="AR-26-001"></label>
+        <label class="field">Project type<select name="type" data-project-type></select></label>
+        <label class="field">Client name<input name="clientName" maxlength="140" autocomplete="off"></label>
+        <label class="field">Client email<input name="clientEmail" type="email" autocomplete="off" placeholder="client@example.com"></label>
+        <label class="field wide">Site location<input name="location" maxlength="180" autocomplete="off" placeholder="City, State, Nigeria"></label>
+        <label class="field wide">Project description<textarea name="description" rows="3" maxlength="1200" placeholder="A short summary of the design ambition and intended use"></textarea></label>
+        <label class="field">Status<select name="status" data-project-status></select></label>
+        <label class="field">Project team<input name="team" maxlength="240" placeholder="Names or roles"></label>
+        <label class="field">Estimated budget<input name="budget" type="number" min="0" step="1000" placeholder="0"></label>
+        <label class="field">Currency<select name="currency"><option>NGN</option><option>USD</option><option>GBP</option><option>EUR</option></select></label>
+        <label class="field">Start date<input name="startDate" type="date"></label>
+        <label class="field">Target completion<input name="dueDate" type="date"></label>
+        <label class="field wide">Cover image<select name="image" data-project-image></select></label>
+      </div>
+      <footer class="dialog-footer"><p class="form-status" role="status" data-project-form-status></p><div><button type="button" class="button secondary" data-close-dialog>Cancel</button><button type="submit" class="button primary" data-project-submit>Create project <span>→</span></button></div></footer>
+    </form>
+  </dialog>
+
+  <dialog class="app-dialog command-dialog" data-command-dialog aria-label="Search projects and modules">
+    <div class="command-input-wrap"><span data-icon="search"></span><input type="search" data-command-input placeholder="Search projects, modules or actions…" aria-label="Search projects and modules" autocomplete="off"><kbd>ESC</kbd></div>
+    <div class="command-results" data-command-results></div>
+    <footer><span>↑↓ to navigate</span><span>↵ to open</span><span>ArkHimar command search</span></footer>
+  </dialog>
+
+  <dialog class="app-dialog dynamic-dialog" data-dynamic-dialog aria-labelledby="dynamic-dialog-title">
+    <div data-dynamic-content></div>
+  </dialog>
+  <div class="toast-region" aria-live="polite" aria-atomic="true" data-toast-region></div>
+  <script src="/runtime-config.js"></script>
+  <script type="module" src="/architecture/app.js"></script>
+</body>
+</html>

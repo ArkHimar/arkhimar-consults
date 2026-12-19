@@ -1,5 +1,7 @@
 dist/
 node_modules/
+.deploy-files.json
+.deploy-missing.json
 .DS_Store
 *.log
 .env
@@ -7,4 +9,7 @@ node_modules/
 !.env.example
 .vercel
 tmp/
+tests/artifacts/
+__pycache__/
 supabase/.temp/
+.env*

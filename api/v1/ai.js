@@ -1,4 +1,5 @@
 import {createHmac,timingSafeEqual} from 'node:crypto';import {z} from 'zod';import {sendJson} from '../_lib/server.js';import {AI_TOOLS,authorize,automationTemplates,chatSchema,fallbackAnswer,modelAnswer,newId,requireAiActor,routeMessage,snapshot} from '../_lib/ai.js';
+import architectureHandler from '../_lib/architecture-endpoint.js';
 
 const actionSchema=z.object({workspaceId:z.string().uuid(),projectId:z.string().uuid(),conversationId:z.string().uuid().nullable().optional(),toolName:z.string().min(2).max(80),args:z.record(z.string(),z.unknown()).default({}),idempotencyKey:z.string().uuid()}).strict();
 const executeSchema=z.object({workspaceId:z.string().uuid(),projectId:z.string().uuid(),proposalId:z.string().uuid(),confirmed:z.literal(true)}).strict();
@@ -18,4 +19,13 @@ async function catalog(req,res){await requireAiActor(req,String(req.query.worksp
 async function voice(req,res){const v=parse(voiceSchema,req.body,res);if(!v)return;const actor=await requireAiActor(req,v.workspaceId,v.projectId);if(v.channel==='phone'&&!process.env.VAPI_API_KEY)return sendJson(res,503,{error:'telephony_not_configured'});const sessionId=newId();await actor.db.from('ai_audit_events').insert({workspace_id:v.workspaceId,project_id:v.projectId,actor_id:actor.user.id,event_type:'voice.session.started',channel:v.channel,details:{session_id:sessionId,voice_id:v.voiceId,recording_disclosure:v.recordingDisclosureAccepted}});return sendJson(res,201,{sessionId,channel:v.channel,transcriptRequired:true,transport:v.channel==='phone'?'vapi':'browser',status:'ready'})}
 function vapi(req,res){const secret=process.env.VAPI_WEBHOOK_SECRET,signature=String(req.headers['x-vapi-signature']||'');if(!secret||!signature)return sendJson(res,401,{error:'invalid_signature'});const expected=createHmac('sha256',secret).update(JSON.stringify(req.body||{})).digest('hex');try{if(!timingSafeEqual(Buffer.from(signature),Buffer.from(expected)))return sendJson(res,401,{error:'invalid_signature'})}catch{return sendJson(res,401,{error:'invalid_signature'})}return sendJson(res,200,{ok:true,accepted:String(req.body?.message?.type||req.body?.type||'unknown'),toolResults:[]})}
 
-export default async function handler(req,res){const action=String(req.query.action||''),methods={chat:['POST',chat],context:['GET',context],preview:['POST',preview],execute:['POST',execute],feedback:['POST',feedback],automations:['GET,POST',automations],catalog:['GET',catalog],voice:['POST',voice],vapi:['POST',vapi]},route=methods[action];if(!route)return sendJson(res,404,{error:'route_not_found'});if(!route[0].split(',').includes(req.method))return sendJson(res,405,{error:'method_not_allowed'});try{return await route[1](req,res)}catch(error){console.error(`ai_${action}_failed`,error.message);return sendJson(res,error.statusCode||500,{error:error.code||`${action}_failed`,message:error.message})}}
+export default async function handler(req,res){
+  const action=String(req.query.action||'');
+  // Keep Architecture on the existing Hobby-plan function while preserving its public URL.
+  if(action==='architecture')return architectureHandler(req,res);
+  const methods={chat:['POST',chat],context:['GET',context],preview:['POST',preview],execute:['POST',execute],feedback:['POST',feedback],automations:['GET,POST',automations],catalog:['GET',catalog],voice:['POST',voice],vapi:['POST',vapi]};
+  const route=methods[action];
+  if(!route)return sendJson(res,404,{error:'route_not_found'});
+  if(!route[0].split(',').includes(req.method))return sendJson(res,405,{error:'method_not_allowed'});
+  try{return await route[1](req,res)}catch(error){console.error(`ai_${action}_failed`,error.message);return sendJson(res,error.statusCode||500,{error:error.code||`${action}_failed`,message:error.message})}
+}

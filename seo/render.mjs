@@ -58,6 +58,7 @@ ${schemasFor(route).map(jsonScript).join('\n')}`;
 
 export function applySeo(html,route,options={}){
   html=html.replace(/<title>[\s\S]*?<\/title>/gi,'').replace(/<meta\s+(?:name|property)="(?:description|robots|og:[^"]+|twitter:[^"]+)"[^>]*>/gi,'').replace(/<link\s+rel="canonical"[^>]*>/gi,'').replace(/<link\s+rel="(?:icon|apple-touch-icon|manifest)"[^>]*>/gi,'').replace(/<script\s+type="application\/ld\+json">[\s\S]*?<\/script>/gi,'');
+  if(route==='/'&&!html.includes('data-architecture-nav'))html=html.replace('</nav>','<a data-architecture-nav href="/architecture">Architecture Lab</a></nav>');
   if(!route.startsWith('/project-management')&&!html.includes('data-pm-nav'))html=html.replace('</nav>','<a data-pm-nav href="/project-management">ArkHimar PM</a></nav>');
   if(!route.startsWith('/project-management')&&!html.includes('data-resources-nav'))html=html.replace('</nav>','<a data-resources-nav href="/resources">Resources</a></nav>');
   if(route.startsWith('/project-management')&&!html.includes('href="/project-management/workflow-packs/"'))html=html.replace('</nav>','<a href="/project-management/workflow-packs/">Workflow packs</a></nav>');

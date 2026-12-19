@@ -5,10 +5,17 @@
   "version": "1.0.0",
   "description": "ArkHimar Consult public website and ArkHimar PM foundation",
   "scripts": {
-    "dev": "npm run build && node scripts/serve.mjs dist",
-    "test": "node --test tests/*.test.mjs",
+    "build": "node scripts/build.mjs",
     "check": "node scripts/check.mjs",
-    "build": "node scripts/build.mjs"
+    "dev": "npm run build && node scripts/serve.mjs dist",
+    "qa:architecture": "node scripts/architecture-browser-qa.mjs",
+    "qa:cinematic": "node scripts/architecture-cinematic-qa.mjs",
+    "qa:modeler": "node scripts/modeler-browser-qa.mjs",
+    "qa:presentation-pdf": "node scripts/presentation-pdf-qa.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:ifc": "node scripts/validate-ifc.mjs",
+    "qa:box": "node scripts/box-modeler-browser-qa.mjs && node scripts/box-modeler-io-browser-qa.mjs",
+    "typecheck": "tsc -p architecture/tsconfig.json --noEmit"
   },
   "engines": {
     "node": "24.x"
@@ -17,14 +24,23 @@
     "@fontsource/inter": "^5.2.8",
     "@pdf-lib/fontkit": "^1.1.1",
     "@supabase/supabase-js": "^2.115.0",
+    "dejavu-fonts-ttf": "2.37.3",
     "docx": "^9.5.1",
     "pdf-lib": "^1.17.1",
     "qrcode.react": "^4.2.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "zod": "^4.5.4"
+    "three": "^0.180.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "esbuild": "^0.28.2"
+    "@axe-core/playwright": "4.11.0",
+    "@types/three": "^0.180.0",
+    "@xmldom/xmldom": "^0.9.12",
+    "dxf-parser": "^1.1.2",
+    "esbuild": "^0.28.2",
+    "playwright": "1.58.2",
+    "typescript": "^5.9.3",
+    "web-ifc": "^0.0.81"
   }
 }

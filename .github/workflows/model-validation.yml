@@ -1,0 +1,57 @@
+name: Model validation
+
+on:
+  push:
+    paths:
+      - 'lib/model-*.mjs'
+      - 'lib/ifc-export.mjs'
+      - 'lib/editable-gltf.mjs'
+      - 'architecture/box-*.ts'
+      - 'architecture/interoperability.ts'
+      - 'scripts/validate-ifc.*'
+      - 'scripts/requirements-ifc.txt'
+      - 'tests/model-*.test.mjs'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/model-validation.yml'
+  pull_request:
+    paths:
+      - 'lib/model-*.mjs'
+      - 'lib/ifc-export.mjs'
+      - 'lib/editable-gltf.mjs'
+      - 'architecture/box-*.ts'
+      - 'architecture/interoperability.ts'
+      - 'scripts/validate-ifc.*'
+      - 'scripts/requirements-ifc.txt'
+      - 'tests/model-*.test.mjs'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/model-validation.yml'
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: scripts/requirements-ifc.txt
+      - run: npm ci
+      - run: python3 -m pip install -r scripts/requirements-ifc.txt
+      - run: node --test tests/model-data.test.mjs tests/model-interchange.test.mjs
+      - run: npm run test:ifc
+      - run: npm run typecheck
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ifc-validation
+          path: tests/artifacts/ifc-validation/
+          if-no-files-found: warn
